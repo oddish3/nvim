@@ -1,16 +1,4 @@
 return {
-{
-  "folke/snacks.nvim",
-   enabled = false,
-  ---@type snacks.Config
-  opts = {
-    image = {
-      -- your image configuration comes here
-      -- or leave it empty to use the default settings
-      -- refer to the configuration section below
-    }
-  }
-},
   -- lazy.nvim
   {
     'm4xshen/hardtime.nvim',
@@ -44,9 +32,6 @@ return {
 
             if use_locate_function then
               print '[DEBUG] use_locate_function is true. Attempting to use locate function.'
-              local bib = require 'zotero.bib'
-              local path = bib.locate_quarto_bib()
-              print('[DEBUG] locate_quarto_bib returned:', path)
 
               -- If the path is relative (doesn't start with '/'), convert it to an absolute path
               if not path:match '^/' then
@@ -146,7 +131,7 @@ return {
       local telescope_config = require 'telescope.config'
       -- Clone the default Telescope configuration
       local vimgrep_arguments = { unpack(telescope_config.values.vimgrep_arguments) }
-      -- I don't want to search in the `docs` directory (rendered quarto output).
+      -- I don't want to search in the `docs` directory 
       table.insert(vimgrep_arguments, '--glob')
       table.insert(vimgrep_arguments, '!docs/*')
 
@@ -213,13 +198,11 @@ return {
       telescope.load_extension 'zotero'
     end,
   },
-
   { -- Highlight todo, notes, etc in comments
     'folke/todo-comments.nvim',
     dependencies = { 'nvim-lua/plenary.nvim' },
     opts = { signs = false },
   },
-
   { -- edit the file system as a buffer
     'stevearc/oil.nvim',
     opts = {
@@ -255,7 +238,6 @@ return {
       require 'config.keymap'
     end,
   },
-
   { -- show tree of symbols in the current file
     'hedyhli/outline.nvim',
     cmd = 'Outline',
@@ -272,28 +254,15 @@ return {
         },
         markdown = {
           -- List of supported ft's to use the markdown provider
-          filetypes = { 'markdown', 'quarto' },
+          filetypes = { 'markdown' },
         },
       },
     },
   },
-  -- { -- or show symbols in the current file as breadcrumbs
-  --   'Bekaboo/dropbar.nvim',
-  --   enabled = function()
-  --     return vim.fn.has 'nvim-0.10' == 1
-  --   end,
-  --   dependencies = {
-  --     'nvim-telescope/telescope-fzf-native.nvim',
-  --   },
-  --   config = function()
-  --     -- turn off global option for windowline
-  --     vim.opt.winbar = nil
-  --     vim.keymap.set('n', '<leader>ls', require('dropbar.api').pick, { desc = '[s]ymbols' })
-  --   end,
-  -- },
-
   { -- terminal
     'akinsho/toggleterm.nvim',
+    keys = [[<c-\>]],
+    cmd = { 'ToggleTerm' },
     opts = {
       open_mapping = [[<c-\>]],
       direction = 'float',
@@ -309,9 +278,9 @@ return {
   },
   { -- show images in nvim!
     '3rd/image.nvim',
-    enabled = false,
+    -- enabled = false,
     dev = false,
-    ft = { 'markdown', 'quarto', 'vimwiki' },
+    ft = { 'markdown' },
     cond = function()
       -- Disable on Windows system
       return vim.fn.has 'win32' ~= 1
@@ -320,61 +289,37 @@ return {
       'leafo/magick', -- that's a lua rock
     },
     config = function()
-      -- Requirements
-      -- https://github.com/3rd/image.nvim?tab=readme-ov-file#requirements
-      -- check for dependencies with `:checkhealth kickstart`
-      -- needs:
-      -- sudo apt install imagemagick
-      -- sudo apt install libmagickwand-dev
-      -- sudo apt install liblua5.1-0-dev
-      -- sudo apt install lua5.1
-      -- sudo apt install luajit
 
       local image = require 'image'
       image.setup {
         backend = 'kitty',
-        kitty_method = 'direct', -- Try 'direct' instead of 'normal'
         kitty_tmux_fallback = true,
         clear_in_insert_mode = true,
         window_overlap_clear_enabled = true,
-        window_overlap_clear_ft_ignore = { 'cmp_menu', 'cmp_docs', 'scrollview', 'scrollview_sign' },
         integrations = {
           markdown = {
             enabled = true,
-            only_render_image_at_cursor = true,
-            -- only_render_image_at_cursor_mode = "popup",
+            only_render_image_at_cursor = false,
+            only_render_image_at_cursor_mode = "popup",
             resolve_image_path = function(document_path, image_path, fallback)
-              -- Print debugging information
-              -- print("Document path: " .. document_path)
-              -- print("Image path: " .. image_path)
 
               local anki_media = vim.fn.expand '~/Library/Application Support/Anki2/User 1/collection.media'
 
               -- Check if the image path looks like an Anki media reference (no directories)
               if image_path:match '^[^/\\]+%.%w+$' then
                 local full_anki_path = anki_media .. '/' .. image_path
-
-                -- print("Checking Anki path: " .. full_anki_path)
-
-                -- Check if the file exists in Anki media
                 if vim.fn.filereadable(full_anki_path) == 1 then
-                  -- print("Found image in Anki media!")
                   return full_anki_path
                 else
-                  -- print("Image not found in Anki media")
                 end
               end
 
-              -- Try the default behavior
-              local default_path = fallback(document_path, image_path)
-              -- print("Fallback path: " .. default_path)
               return default_path
             end,
-            filetypes = { 'markdown', 'vimwiki', 'quarto' },
+            filetypes = { 'markdown' },
           },
         },
         editor_only_render_when_focused = false,
-        window_overlap_clear_enabled = true,
         tmux_show_only_in_active_window = true,
         window_overlap_clear_ft_ignore = { 'cmp_menu', 'cmp_docs', 'scrollview', 'scrollview_sign' },
         max_width = nil,

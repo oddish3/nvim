@@ -1,34 +1,59 @@
 -- plugins for notetaking and knowledge management
 
 return {
+  { -- preview equations
+    'jbyuki/nabla.nvim',
+    -- enabled = false,
+    keys = {
+      { '<leader>qm', ':lua require"nabla".toggle_virt()<cr>', desc = 'toggle [m]ath equations' },
+    },
+  },
+  { 
+  "wellle/targets.vim", 
+  "chaoren/vim-wordmotion",
+  init = function()
+    vim.g.wordmotion_mappings = { e = "k", ge = "gk" }
+  end,
+  "3rd/diagram.nvim",
+  dependencies = {
+    "3rd/image.nvim",
+  },
+  opts = { -- you can just pass {}, defaults below
+    events = {
+      render_buffer = { "InsertLeave", "BufWinEnter", "TextChanged" },
+      clear_buffer = {"BufLeave"},
+    },
+    renderer_options = {
+      mermaid = {
+        background = nil, -- nil | "transparent" | "white" | "#hex"
+        theme = nil, -- nil | "default" | "dark" | "forest" | "neutral"
+        scale = 1, -- nil | 1 (default) | 2  | 3 | ...
+        width = nil, -- nil | 800 | 400 | ...
+        height = nil, -- nil | 600 | 300 | ...
+      },
+      plantuml = {
+        charset = nil,
+      },
+      d2 = {
+        theme_id = nil,
+        dark_theme_id = nil,
+        scale = nil,
+        layout = nil,
+        sketch = nil,
+      },
+      gnuplot = {
+        size = nil, -- nil | "800,600" | ...
+        font = nil, -- nil | "Arial,12" | ...
+        theme = nil, -- nil | "light" | "dark" | custom theme string
+      },
+    }
+  },
+},
   {
     'ggandor/leap.nvim',
     -- enabled = false,
     lazy = false,
   },
-  {
-    'epwalsh/pomo.nvim',
-    config = function()
-      require('pomo').setup {
-        { name = 'System' },
-        sessions = {
-          pomodoro = {
-            { name = 'Work', duration = '25m' },
-            { name = 'Short Break', duration = '5m' },
-            { name = 'Work', duration = '25m' },
-            { name = 'Short Break', duration = '5m' },
-            { name = 'Work', duration = '25m' },
-            { name = 'Long Break', duration = '15m' },
-          },
-        },
-      }
-    end,
-  },
-  -- {
-  --   'OXY2DEV/markview.nvim',
-  --   enabled = true,
-  --   lazy = false,
-  -- },
   {
     'iamcco/markdown-preview.nvim',
     -- enabled = false,
@@ -40,9 +65,9 @@ return {
     ft = { 'markdown' },
   },
   {
-    dir = '/Users/user/repos/public/zotcite',
+    dir = '/Users/user/repos/public/zotcite2',
     -- "jalvesaq/zotcite",
-    -- enabled = false,
+    ft = { 'markdown', 'tex' },
     dependencies = {
       'nvim-treesitter/nvim-treesitter',
       'nvim-telescope/telescope.nvim',
@@ -60,19 +85,16 @@ return {
   {
     -- "epwalsh/obsidian.nvim",
     dir = '/Users/user/repos/public/obsidian.nvim',
-    event = 'InsertEnter',
     -- enabled = false,
+    cmd = { 'ObsidianNew', 'ObsidianSearch', 'ObsidianQuickSwitch', 'ObsidianFollowLink' },
+    -- Load only when explicitly needed or for files in your vault
+    event = {
+      -- Only load when opening files in your vault paths
+      'BufReadPre /Users/user/repos/quartz/content/**.md',
+      'BufNewFile /Users/user/repos/quartz/content/**.md',
+    },
     version = '*', -- recommended, use latest release instead of latest commit
     lazy = true,
-    ft = { 'markdown', 'quarto' },
-    -- Replace the above line with this if you only want to load obsidian.nvim for markdown files in your vault:
-    -- event = {
-    --   -- If you want to use the home shortcut '~', here you need to call 'vim.fn.expand'.
-    --   -- E.g. "BufReadPre " .. vim.fn.expand "~" .. "/my-vault/*.md"
-    --   -- refer to `:h file-pattern` for more examples
-    --   "BufReadPre path/to/my-vault/*.md",
-    --   "BufNewFile path/to/my-vault/*.md",
-    -- },
     dependencies = {
       -- Required.
       'nvim-lua/plenary.nvim',
@@ -94,17 +116,16 @@ return {
       },
       -- see below for full list of options 👇
       daily_notes = {
-        folder = '06-temporal/daily/',
+        folder = '04-projects/daily/',
       },
+      wiki_link_func = 'use_alias_only',
       completion = {
         -- Set to false to disable completion.
         nvim_cmp = true,
         -- Trigger completion at 2 chars.
         min_chars = 2,
+        link_suffix = "",
       },
-      -- templates = {
-      --   folder = "/Users/user/vault/templates",
-      -- },
       ui = {
         enable = false,
       },
@@ -125,14 +146,7 @@ return {
           end,
           opts = { buffer = true },
         },
-        -- Smart action depending on context, either follow link or toggle checkbox.
-        -- ["<cr>"] = {
-        --   action = function()
-        --     return require("obsidian").util.smart_action()
-        --   end,
-        --   opts = { buffer = true, expr = true },
-        -- }
-      },
+              },
 
       -- Optional, customize how note IDs are generated given an optional title.
       ---@param title string|nil
@@ -174,29 +188,6 @@ return {
         return path:with_suffix '.md'
       end,
 
-      -- Optional, customize how note file names are generated given the ID, target directory, and title.
-      --@param spec { id: string, dir: obsidian.Path, title: string|? }
-      --@return string|obsidian.Path The full path to the new note.
-      -- note_path_func = function(spec)
-      --   -- This is equivalent to the default behavior.
-      --   local path = spec.dir / tostring(spec.id)
-      --   return path:with_suffix(".md")
-      -- end,
-      --
-      -- -- Optional, customize how wiki links are formatted. You can set this to one of:
-      -- --  * "use_alias_only", e.g. '[[Foo Bar]]'
-      -- --  * "prepend_note_id", e.g. '[[foo-bar|Foo Bar]]'
-      -- --  * "prepend_note_path", e.g. '[[foo-bar.md|Foo Bar]]'
-      -- --  * "use_path_only", e.g. '[[foo-bar.md]]'
-      -- -- Or you can set it to a function that takes a table of options and returns a string, like this:
-      -- wiki_link_func = function(opts)
-      --   return require("obsidian.util").wiki_link_id_prefix(opts)
-      -- end,
-      --
-      -- -- Optional, customize how markdown links are formatted.
-      -- markdown_link_func = function(opts)
-      --   return require("obsidian.util").markdown_link(opts)
-      -- end,
       -- Optional, boolean or a function that takes a filename and returns a boolean.
       -- `true` indicates that you don't want obsidian.nvim to manage frontmatter.
       disable_frontmatter = false,
@@ -205,9 +196,9 @@ return {
       ---@return table
       note_frontmatter_func = function(note)
         -- Add the title of the note as an alias if it exists
-        if note.title then
-          note:add_alias(note.title)
-        end
+        -- if note.title then
+        --   note:add_alias(note.title)
+        -- end
 
         -- Get file stats using the correct path
         local file_info = vim.loop.fs_stat(note.path.filename)
@@ -221,7 +212,7 @@ return {
         local out = {
           id = note.id,
           title = normalized_title, -- Add the normalized title here
-          aliases = note.aliases,
+          -- aliases = note.aliases,
           tags = note.tags,
           draft = true,
         }
@@ -248,17 +239,6 @@ return {
         return out
       end,
 
-      -- Optional, by default when you use `:ObsidianFollowLink` on a link to an external
-      -- URL it will be ignored but you can customize this behavior here.
-      -- @param url string
-      -- follow_url_func = function(url)
-      --   -- Open the URL in the default web browser.
-      --   vim.fn.jobstart({"open", url})  -- Mac OS
-      --   -- vim.fn.jobstart({"xdg-open", url})  -- linux
-      --   -- vim.cmd(':silent exec "!start ' .. url .. '"') -- Windows
-      --   -- vim.ui.open(url) -- need Neovim 0.10.0+
-      -- end,
-
       -- Optional, by default when you use `:ObsidianFollowLink` on a link to an image
       -- file it will be ignored but you can customize this behavior here.
       ---@param img string
@@ -268,25 +248,6 @@ return {
         -- vim.fn.jobstart({"xdg-open", url})  -- linux
         -- vim.cmd(':silent exec "!start ' .. url .. '"') -- Windows
       end,
-
-      -- picker = {
-      --   -- Set your preferred picker. Can be one of 'telescope.nvim', 'fzf-lua', or 'mini.pick'.
-      --   name = "telescope.nvim",
-      --   -- Optional, configure key mappings for the picker. These are the defaults.
-      --   -- Not all pickers support all mappings.
-      --   note_mappings = {
-      --     -- Create a new note from your query.
-      --     new = "<C-x>",
-      --     -- Insert a link to the selected note.
-      --     insert_link = "<C-l>",
-      --   },
-      --   tag_mappings = {
-      --     -- Add tag(s) to current note.
-      --     tag_note = "<C-x>",
-      --     -- Insert a tag at the current location.
-      --     insert_tag = "<C-l>",
-      --   },
-      -- },
 
       -- Specify how to handle attachments.
       attachments = {

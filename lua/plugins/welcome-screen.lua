@@ -2,7 +2,7 @@ return {
   -- dashboard to greet
   {
     'goolord/alpha-nvim',
-    event = "VimEnter", 
+    event = 'VimEnter',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     config = function()
       local alpha = require 'alpha'
@@ -14,8 +14,9 @@ return {
       -- Set menu
       dashboard.section.buttons.val = {
         dashboard.button('e', '  > New file', ':ene <BAR> startinsert <CR>'),
-        dashboard.button('f', '󰈞  > Find file', ':Telescope find_files<CR>'),
+        dashboard.button('f', '󰈞  > Find files', ':Telescope find_files cwd=%:p:h<CR>'),
         dashboard.button('r', '  > Recent', ':Telescope oldfiles<CR>'),
+        -- dashboard.button('r', '  > Recent', ':Telescope oldfiles cwd=%:p:h<CR>'),
         dashboard.button('s', '  > Settings', ':e $MYVIMRC | :cd %:p:h<cr>'),
         dashboard.button('q', '󰅚  > Quit NVIM', ':qa<CR>'),
       }

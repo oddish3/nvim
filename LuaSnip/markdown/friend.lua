@@ -8,10 +8,21 @@ local c = ls.choice_node
 local fmt = require('luasnip.extras.fmt').fmt
 local rep = require('luasnip.extras').rep
 
-return {
+local utils = require 'utils.luasnip-latex' -- Import your utilities
+
+ls.add_snippets('markdown', {
   -- Bold text
   s(
-    { trig = 'bold', name = 'Insert bold text', dscr = 'Insert bold text' },
+    {
+      trig = 'bold',
+      name = 'Insert bold text',
+      dscr = 'Insert bold text',
+      condition = function()
+        local result = utils.not_in_mathzone()
+        print('not_in_mathzone result:', result) -- Check :messages after triggering
+        return result
+      end,
+    },
     fmt('**{}**{}', {
       i(1, ls.SELECTION),
       i(0),
@@ -29,7 +40,7 @@ return {
     })
   ),
 
-  s({ trig = 'i', name = 'Italic', dscr = 'Insert italic text' }, { t '*', i(1), t '*', t ' ', i(0) }),
+  s({ trig = 'ii', name = 'Italic', dscr = 'Insert italic text' }, { t '*', i(1), t '*', t ' ', i(0) }),
 
   s({ trig = 'bold and italic', name = 'Bold and Italic', dscr = 'Insert bold and italic text' }, { t '***', i(1), t '***', t ' ', i(0) }),
   s({ trig = 'bi', name = 'Bold and Italic', dscr = 'Insert bold and italic text' }, { t '***', i(1), t '***', t ' ', i(0) }),
@@ -268,7 +279,7 @@ return {
   -- Link
   s(
     { trig = 'link', name = 'Insert link', dscr = 'Insert link' },
-    fmt('[{}](https://{}){}', {
+    fmt('[{}]({}){}', {
       i(1, ls.SELECTION),
       i(2, 'link'),
       i(0),
@@ -278,7 +289,7 @@ return {
   -- Image
   s(
     { trig = 'image', name = 'Insert image', dscr = 'Insert image' },
-    fmt('![{}](https://{}){}', {
+    fmt('![{}]({}){}', {
       i(1, ls.SELECTION),
       i(2, 'link'),
       i(0),
@@ -456,10 +467,10 @@ return {
     t { '', '' },
     i(0),
   }),
-  s({ trig = 'sub', name = 'Subscript', dscr = 'Create a subscript.' }, { i(1), t '<sub>', i(0) }),
-  s({ trig = 'sup', name = 'Superscript', dscr = 'Create a superscript.' }, { i(1), t '<sup>', i(0) }),
+  s({ trig = 'sub', name = 'Subscript', dscr = 'Create a subscript.' }, fmt('<sub>{}</sub>', { i(1) })),
+  s({ trig = 'sup', name = 'Superscript', dscr = 'Create a superscript.' }, fmt('<sup>{}</sup>', { i(1) })),
+ 
   s({ trig = 'note', name = 'Note', dscr = 'Insert Note' }, { t '> [!NOTE]', t { '', '> ' } }),
-
   s({ trig = 'nn', name = 'Note', dscr = 'Insert Note' }, { t '> [!NOTE]', t { '', '> ' } }),
 
   s({ trig = 'tip', name = 'Tip', dscr = 'Insert Tip' }, { t '> [!TIP]', t { '', '> ' } }),
@@ -893,4 +904,4 @@ format: {}
       i(1),
     })
   ),
-}
+})

@@ -39,7 +39,7 @@ return {
           'norg',
           'typescript',
         },
-        ignore_install = { "quarto" },
+        ignore_install = {},
         highlight = {
           enable = true,
           additional_vim_regex_highlighting = false,

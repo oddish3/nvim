@@ -130,7 +130,6 @@ vim.filetype.add {
     ojs = 'javascript',
   },
   pattern = {
-    ['.*%.qmd'] = 'quarto', -- Keep quarto filetype for qmd files
   },
 }
 

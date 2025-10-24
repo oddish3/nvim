@@ -2,7 +2,7 @@ return {
   {
     'rebelot/kanagawa.nvim',
     enabled = true,
-    lazy = false,
+    lazy = false, -- Need this to load immediately for colorscheme
     priority = 1000,
     config = function()
       require('kanagawa').setup {

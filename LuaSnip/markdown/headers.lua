@@ -9,7 +9,6 @@ local f = ls.function_node
 local fmt = require('luasnip.extras.fmt').fmt
 
 local utils = require 'utils.luasnip-latex' -- Import your utilities
--- ls.filetype_extend('quarto', { 'markdown' })
 
 -- This is the key function that creates our recursive structure
 local function qa_pair(args, parent, old_state)
@@ -150,3 +149,14 @@ ls.add_snippets('markdown', {
     end,
   }),
 }, { type = 'autosnippets' })
+
+ls.add_snippets('markdown', {
+  s(
+    { trig = 'bold', name = 'Insert bold text', dscr = 'Insert bold text' },
+    fmt('**{}**{}', { i(1, ls.SELECTION), i(0) }),
+    { -- Add explicit snippet options
+      condition = utils.not_in_mathzone,
+      show_condition = utils.not_in_mathzone -- New key for completion filtering
+    }
+  )
+})

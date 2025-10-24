@@ -123,17 +123,15 @@ ls.add_snippets('markdown', {
     t { ' ' },
     i(0),
   }),
-  s(
-    {
-      trig = '-cl',
-      dscr = 'Obsidian Markdown Checklist',
-      condition = utils.not_in_mathzone, -- Use the local function
-    }, -- Trigger: "-cl", Description for snippet menu
-    {
-      t { '- [ ] ' }, -- Text to insert
-      i(1), -- Place the cursor here (index 1) after inserting the text
-    }
-  ),
+  s({
+    trig = '-[cC][lL]', -- matches "cl", "Cl", "cL", "CL"
+    trigEngine = 'pattern',
+    dscr = 'Obsidian Markdown Checklist',
+    condition = utils.not_in_mathzone,
+  }, {
+    t { '- [ ] ' },
+    i(1),
+  }),
   s(
     {
       trig = '(%d+)pp', -- regex pattern: one or more digits followed by "pp"

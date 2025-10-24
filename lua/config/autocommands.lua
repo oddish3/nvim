@@ -32,68 +32,14 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
--- Enhanced cursor positioning with special handling for image files in Markdown/Quarto
+-- Enhanced cursor positioning
 local autocmd = vim.api.nvim_create_autocmd
-
--- For image-supporting filetypes: position cursor at first image
-autocmd('BufReadPost', {
-  pattern = { '*.md', '*.markdown', '*.qmd', '*.quarto' },
-  group = vim.api.nvim_create_augroup('cursor_image_files', { clear = true }),
-  callback = function()
-    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-    local found_image = false
-
-    -- Image patterns to look for
-    local image_patterns = {
-      -- Markdown image syntax
-      '!%[.*%]%((.-)%)', -- ![alt](path)
-      '!%[%[(.-)%]%]', -- ![[path]] (Obsidian syntax)
-      '<img.-src=["\'](.-)["\']', -- HTML image tag
-      -- Common image file extensions (standalone or in text)
-      '([^%s]+%.jpe?g)',
-      '([^%s]+%.png)',
-      '([^%s]+%.gif)',
-      '([^%s]+%.webp)',
-      '([^%s]+%.bmp)',
-      '([^%s]+%.svg)',
-      '([^%s]+%.tiff?)',
-    }
-
-    for i, line in ipairs(lines) do
-      for _, pattern in ipairs(image_patterns) do
-        if line:match(pattern) then
-          -- Move cursor to this line
-          vim.api.nvim_win_set_cursor(0, { i, 0 })
-          found_image = true
-          break
-        end
-      end
-      if found_image then
-        break
-      end
-    end
-
-    -- If no image found, use standard cursor restoration
-    if not found_image then
-      local line = vim.fn.line '\'"'
-      if line > 1 and line <= vim.fn.line '$' and vim.bo.filetype ~= 'commit' and vim.fn.index({ 'xxd', 'gitrebase' }, vim.bo.filetype) == -1 then
-        vim.cmd 'normal! g`"'
-      end
-    end
-  end,
-  desc = 'Position cursor at first image in markdown/quarto files or restore previous position',
-})
 
 -- For all other filetypes: standard cursor restoration
 autocmd('BufReadPost', {
   pattern = '*',
   group = vim.api.nvim_create_augroup('cursor_standard_files', { clear = true }),
   callback = function()
-    -- Skip if we're in an image filetype (handled by the other autocmd)
-    local ft = vim.bo.filetype
-    if ft == 'markdown' or ft == 'quarto' then
-      return
-    end
 
     local line = vim.fn.line '\'"'
     if line > 1 and line <= vim.fn.line '$' and vim.bo.filetype ~= 'commit' and vim.fn.index({ 'xxd', 'gitrebase' }, vim.bo.filetype) == -1 then

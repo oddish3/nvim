@@ -4,9 +4,6 @@ local ms = vim.lsp.protocol.Methods
 
 P = vim.print
 
-vim.g['quarto_is_r_mode'] = nil
-vim.g['reticulate_running'] = false
-
 local nmap = function(key, effect)
   vim.keymap.set('n', key, effect, { silent = true, noremap = true })
 end
@@ -51,82 +48,6 @@ nmap('Q', '<Nop>')
 
 nmap('<leader>x', '<cmd>!chmod +x %<CR>')
 
---- Send code to terminal with vim-slime
---- If an R terminal has been opend, this is in r_mode
---- and will handle python code via reticulate when sent
---- from a python chunk.
---- TODO: incorpoarate this into quarto-nvim plugin
---- such that QuartoRun functions get the same capabilities
---- TODO: figure out bracketed paste for reticulate python repl.
--- local function send_cell()
---   if vim.b['quarto_is_r_mode'] == nil then
---     vim.fn['slime#send_cell']()
---     return
---   end
---   if vim.b['quarto_is_r_mode'] == true then
---     vim.g.slime_python_ipython = 0
---     local is_python = require('otter.tools.functions').is_otter_language_context 'python'
---     if is_python and not vim.b['reticulate_running'] then
---       vim.fn['slime#send']('reticulate::repl_python()' .. '\r')
---       vim.b['reticulate_running'] = true
---     end
---     if not is_python and vim.b['reticulate_running'] then
---       vim.fn['slime#send']('exit' .. '\r')
---       vim.b['reticulate_running'] = false
---     end
---     vim.fn['slime#send_cell']()
---   end
--- end
-
---- Send code to terminal with vim-slime
---- If an R terminal has been opend, this is in r_mode
---- and will handle python code via reticulate when sent
---- from a python chunk.
--- local slime_send_region_cmd = ':<C-u>call slime#send_op(visualmode(), 1)<CR>'
--- slime_send_region_cmd = vim.api.nvim_replace_termcodes(slime_send_region_cmd, true, false, true)
--- local function send_region()
---   -- if filetyps is not quarto, just send_region
---   if vim.bo.filetype ~= 'quarto' or vim.b['quarto_is_r_mode'] == nil then
---     vim.cmd('normal' .. slime_send_region_cmd)
---     return
---   end
---   if vim.b['quarto_is_r_mode'] == true then
---     vim.g.slime_python_ipython = 0
---     local is_python = require('otter.tools.functions').is_otter_language_context 'python'
---     if is_python and not vim.b['reticulate_running'] then
---       vim.fn['slime#send']('reticulate::repl_python()' .. '\r')
---       vim.b['reticulate_running'] = true
---     end
---     if not is_python and vim.b['reticulate_running'] then
---       vim.fn['slime#send']('exit' .. '\r')
---       vim.b['reticulate_running'] = false
---     end
---     vim.cmd('normal' .. slime_send_region_cmd)
---   end
--- end
-
--- send code with ctrl+Enter
--- just like in e.g. RStudio
--- needs kitty (or other terminal) config:
--- map shift+enter send_text all \x1b[13;2u
--- map ctrl+enter send_text all \x1b[13;5u
--- nmap('<c-cr>', send_cell)
--- nmap('<s-cr>', send_cell)
--- imap('<c-cr>', send_cell)
--- imap('<s-cr>', send_cell)
-
---- Show R dataframe in the browser
--- might not use what you think should be your default web browser
--- because it is a plain html file, not a link
--- see https://askubuntu.com/a/864698 for places to look for
--- local function show_r_table()
---   local node = vim.treesitter.get_node { ignore_injections = false }
---   assert(node, 'no symbol found under cursor')
---   local text = vim.treesitter.get_node_text(node, 0)
---   local cmd = [[call slime#send("DT::datatable(]] .. text .. [[)" . "\r")]]
---   vim.cmd(cmd)
--- end
-
 -- keep selection after indent/dedent
 vmap('>', '>gv')
 vmap('<', '<gv')
@@ -152,66 +73,11 @@ local function toggle_light_dark_theme()
   end
 end
 
--- local is_code_chunk = function()
---   local current, _ = require('otter.keeper').get_current_language_context()
---   if current then
---     return true
---   else
---     return false
---   end
--- end
-
---- Insert code chunk of given language
---- Splits current chunk if already within a chunk
---- @param lang string
--- local insert_code_chunk = function(lang)
---   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<esc>', true, false, true), 'n', true)
---   local keys
---   if is_code_chunk() then
---     keys = [[o```<cr><cr>```{]] .. lang .. [[}<esc>o]]
---   else
---     keys = [[o```{]] .. lang .. [[}<cr>```<esc>O]]
---   end
---   keys = vim.api.nvim_replace_termcodes(keys, true, false, true)
---   vim.api.nvim_feedkeys(keys, 'n', false)
--- end
-
--- local insert_r_chunk = function()
---   insert_code_chunk 'r'
--- end
---
--- local insert_py_chunk = function()
---   insert_code_chunk 'python'
--- end
---
--- local insert_lua_chunk = function()
---   insert_code_chunk 'lua'
--- end
---
--- local insert_julia_chunk = function()
---   insert_code_chunk 'julia'
--- end
---
--- local insert_bash_chunk = function()
---   insert_code_chunk 'bash'
--- end
---
--- local insert_ojs_chunk = function()
---   insert_code_chunk 'ojs'
--- end
-
---show kepbindings with whichkey
---add your own here if you want them to
---show up in the popup as well
-
 -- normal mode
 wk.add({
   { '<c-LeftMouse>', '<cmd>lua vim.lsp.buf.definition()<CR>', desc = 'go to definition' },
   { '<c-q>', '<cmd>q<cr>', desc = 'close buffer' },
-  { '<cm-i>', insert_py_chunk, desc = 'python code chunk' },
   { '<esc>', '<cmd>noh<cr>', desc = 'remove search highlight' },
-  -- { '<m-I>', insert_py_chunk, desc = 'python code chunk' },
-  -- { "<leader>d", insert_r_chunk, desc = "r code chunk" },
   { '[q', ':silent cprev<cr>', desc = '[q]uickfix prev' },
   { ']q', ':silent cnext<cr>', desc = '[q]uickfix next' },
   { 'gN', 'Nzzzv', desc = 'center search' },
@@ -229,7 +95,6 @@ wk.add {
     { '.', ':norm .<cr>', desc = 'repat last normal mode command' },
     { '<M-j>', ":m'>+<cr>`<my`>mzgv`yo`z", desc = 'move line down' },
     { '<M-k>', ":m'<-2<cr>`>my`<mzgv`yo`z", desc = 'move line up' },
-    { '<cr>', send_region, desc = 'run code region' },
     { 'q', ':norm @q<cr>', desc = 'repat q macro' },
   },
 }
@@ -245,9 +110,7 @@ wk.add({
   {
     mode = { 'i' },
     { '<c-x><c-x>', '<c-x><c-o>', desc = 'omnifunc completion' },
-    -- { '<cm-i>', insert_py_chunk, desc = 'python code chunk' },
     { '<m-->', ' <- ', desc = 'assign' },
-    -- { '<m-I>', insert_py_chunk, desc = 'python code chunk' },
     -- { '<m-i>', insert_r_chunk, desc = 'r code chunk' },
     { '<m-m>', ' |>', desc = 'pipe' },
   },
@@ -261,6 +124,8 @@ local function toggle_conceal()
     vim.o.conceallevel = FullConcealLevel
   end
 end
+
+local smart_dirs = require 'misc.telescope_repos'
 
 -- normal mode with <leader>
 wk.add({
@@ -276,20 +141,43 @@ wk.add({
     { '<leader>ps', "<cmd>TermExec cmd='python3 /Users/user/repos/scripts/splitter.py %:p:r.md %:p:r.md'<CR>", desc = '[s]plit sentences' },
     { '<leader>pu', "<cmd>TermExec cmd='python3 /Users/user/repos/scripts/unwrapper.py %:p:r.md %:p:r.md'<CR>", desc = '[u]nwrap sentences' },
     { '<leader>pi', "<cmd>TermExec cmd='pandoc %:p -o %:p:r.docx --resource-path=%:p:h'<CR>", desc = 'convert to docx with [i]mages' },
-    -- {
-    --   '<leader>pb',
-    --   "<cmd>TermExec cmd='source /Users/user/venv/bin/activate.fish && pandoc /Users/user/repos/quartz/content/projects/EYEGEN/notes/clinical-care-overview.md -s -o /Users/user/repos/quartz/content/projects/EYEGEN/notes/clinical-care-overview.docx --citeproc --bibliography=/Users/user/repos/quartz/content/projects/EYEGEN/notes/references.bib'<CR>",
-    --   desc = 'convert with .[b]ib file',
-    -- },
     {
       '<leader>pb',
       function()
         local file = vim.fn.expand '%:p'
         local output = vim.fn.expand '%:p:r' .. '.docx'
         local bibfile = vim.fn.fnamemodify(file, ':h') .. '/references.bib'
-        vim.cmd("TermExec cmd='pandoc " .. file .. ' -s -o ' .. output .. ' --citeproc --bibliography=' .. bibfile .. "'")
+        vim.cmd(
+          "TermExec cmd='pandoc "
+            .. file
+            .. ' -s -o '
+            .. output
+            .. ' --citeproc --bibliography='
+            .. bibfile
+            .. " --reference-doc=/Users/user/Documents/reference.docx'"
+        )
       end,
       desc = 'convert with .[b]ib file',
+    },
+    {
+      '<leader>pa',
+      function()
+        local file = vim.fn.expand '%:p'
+        local output = vim.fn.expand '%:p:r' .. '.docx'
+        local bibfile = vim.fn.fnamemodify(file, ':h') .. '/references.bib'
+        local resource_path = vim.fn.expand '%:p:h'
+
+        local cmd = string.format(
+          'TermExec cmd=\'pandoc "%s" -s -o "%s" --citeproc --bibliography="%s" --reference-doc="/Users/user/Documents/reference.docx" --resource-path="%s"\'',
+          file,
+          output,
+          bibfile,
+          resource_path
+        )
+
+        vim.cmd(cmd)
+      end,
+      desc = 'convert with .[b]ib file and images',
     },
     {
       '<leader>pz',
@@ -302,10 +190,6 @@ wk.add({
     { '<leader>mp', '<cmd>MarkdownPreview<cr>', desc = 'Start [P]review' },
     { '<leader>ms', '<cmd>MarkdownPreviewStop<cr>', desc = '[S]top Preview' },
     { '<leader>a', group = 'anki' },
-    -- { "<leader>ac", anki.create_notes(), desc = "[C]reate Notes" },
-    -- { "<leader>ap", anki.paste_image_to_anki(), desc = "[P]aste image" },
-    -- { "<leader>aa", anki.run_apy_add_from_file(), desc = "[A]dd notes" },
-    -- { '<leader><cr>', send_cell, desc = 'run code cell' },
     { '<leader>c', group = '[c]ode / [c]ell / [c]hunk' },
     {
       '<leader>cu',
@@ -317,16 +201,155 @@ wk.add({
       end,
       desc = 'Print [C]urrent [F]ile/Buffer Directory (Absolute)',
     },
-    -- { "<leader>ci", new_terminal_ipython, desc = "new [i]python terminal" },
-    -- { "<leader>cj", new_terminal_julia, desc = "new [j]ulia terminal" },
-    -- { "<leader>cn", new_terminal_shell, desc = "[n]ew terminal with shell" },
-    -- { "<leader>cp", new_terminal_python, desc = "new [p]ython terminal" },
-    -- { "<leader>cr", new_terminal_r, desc = "new [R] terminal" },
-    -- { "<leader>d", group = "[d]ebug" },
-    -- { "<leader>dt", group = "[t]est" },
-    { '<leader>b', group = 'garden' },
-    { '<leader>bp', "<cmd>TermExec cmd='python3 /Users/user/repos/scripts/garden-pruning.py > prune-report.md'<CR>", desc = 'digital garden prune' },
-    -- { '<leader>bc', ":lua require'oil.actions'.refresh.callback()<cr>", desc = 'refresh oil' },
+    { '<leader>d', group = '[D]GP' },
+    {
+      '<leader>df',
+      function()
+        vim.fn.jobstart({ 'python3', '/Users/user/repos/scripts/garden-pruning2.py' }, {
+          stdout_buffered = true,
+          on_stdout = function(_, data)
+            if data then
+              local file = io.open('prune-report.md', 'w')
+              if file then
+                for _, line in ipairs(data) do
+                  file:write(line .. '\n')
+                end
+                file:close()
+                vim.cmd.edit 'prune-report.md'
+              end
+            end
+          end,
+        })
+      end,
+      desc = '[F]ull Report (silent)',
+    },
+    {
+      '<leader>da',
+      function()
+        vim.fn.jobstart({ 'python3', '/Users/user/repos/scripts/garden-pruning2.py', '--anki-max', '50', '--functions', 'anki' }, {
+          stdout_buffered = true,
+          on_stdout = function(_, data)
+            if data then
+              local file = io.open('prune-report-anki.md', 'w')
+              if file then
+                for _, line in ipairs(data) do
+                  file:write(line .. '\n')
+                end
+                file:close()
+                vim.cmd.edit 'prune-report-anki.md'
+              end
+            end
+          end,
+        })
+      end,
+      desc = '[A]nki Report',
+    },
+    {
+      '<leader>db',
+      function()
+        vim.fn.jobstart({ 'python3', '/Users/user/repos/scripts/garden-pruning2.py', '--functions', 'broken' }, {
+          stdout_buffered = true,
+          on_stdout = function(_, data)
+            if data then
+              local file = io.open('prune-report-broken.md', 'w')
+              if file then
+                for _, line in ipairs(data) do
+                  file:write(line .. '\n')
+                end
+                file:close()
+                vim.cmd.edit 'prune-report-broken.md'
+              end
+            end
+          end,
+        })
+      end,
+      desc = '[B]roken report',
+    },
+    {
+      '<leader>do',
+      function()
+        vim.fn.jobstart({ 'python3', '/Users/user/repos/scripts/garden-pruning2.py', '--functions', 'orphan' }, {
+          stdout_buffered = true,
+          on_stdout = function(_, data)
+            if data then
+              local file = io.open('prune-report-orphan.md', 'w')
+              if file then
+                for _, line in ipairs(data) do
+                  file:write(line .. '\n')
+                end
+                file:close()
+                vim.cmd.edit 'prune-report-orphan.md'
+              end
+            end
+          end,
+        })
+      end,
+      desc = '[O]rphan report',
+    },
+    {
+      '<leader>dr',
+      function()
+        vim.fn.jobstart({ 'python3', '/Users/user/repos/scripts/garden-pruning2.py', '--functions', 'recent' }, {
+          stdout_buffered = true,
+          on_stdout = function(_, data)
+            if data then
+              local file = io.open('prune-report-recent.md', 'w')
+              if file then
+                for _, line in ipairs(data) do
+                  file:write(line .. '\n')
+                end
+                file:close()
+                vim.cmd.edit 'prune-report-recent.md'
+              end
+            end
+          end,
+        })
+      end,
+      desc = '[R]ecent report',
+    },
+    {
+      '<leader>dl',
+      function()
+        vim.fn.jobstart({ 'python3', '/Users/user/repos/scripts/garden-pruning2.py', '--functions', 'links' }, {
+          stdout_buffered = true,
+          on_stdout = function(_, data)
+            if data then
+              local file = io.open('prune-report-links.md', 'w')
+              if file then
+                for _, line in ipairs(data) do
+                  file:write(line .. '\n')
+                end
+                file:close()
+                vim.cmd.edit 'prune-report-links.md'
+              end
+            end
+          end,
+        })
+      end,
+      desc = '[L]inks report',
+    },
+    {
+      '<leader>ds',
+      function()
+        vim.fn.jobstart({ 'python3', '/Users/user/repos/scripts/garden-pruning2.py', '--functions', 'suggestions' }, {
+          stdout_buffered = true,
+          on_stdout = function(_, data)
+            if data then
+              local file = io.open('prune-report-suggestions.md', 'w')
+              if file then
+                for _, line in ipairs(data) do
+                  file:write(line .. '\n')
+                end
+                file:close()
+                vim.cmd.edit 'prune-report-suggestions.md'
+              end
+            end
+          end,
+        })
+      end,
+      desc = '[S]uggestion report',
+    },
+    { '<leader>dc', ":lua require'oil.actions'.refresh.callback()<cr>", desc = 'refresh oil' },
     { '<leader>e', group = '[e]dit' },
     { '<leader>f', group = '[f]ind (telescope)' },
     { '<leader>f<space>', '<cmd>Telescope buffers<cr>', desc = '[ ] buffers' },
@@ -342,6 +365,13 @@ wk.add({
     { '<leader>fl', '<cmd>Telescope luasnip<cr>', desc = '[l]uasnip' },
     { '<leader>fm', '<cmd>Telescope marks<cr>', desc = '[m]arks' },
     { '<leader>fq', '<cmd>Telescope quickfix<cr>', desc = '[q]uickfix' },
+    {
+      '<leader>fs',
+      function()
+        smart_dirs.smart_cd()
+      end,
+      desc = '[S]mart directory navigation',
+    },
     { '<leader>g', group = '[g]it' },
     { '<leader>gb', group = '[b]lame' },
     { '<leader>gbb', ':GitBlameToggle<cr>', desc = '[b]lame toggle virtual text' },
@@ -352,10 +382,8 @@ wk.add({
     { '<leader>gdc', ':DiffviewClose<cr>', desc = '[c]lose' },
     { '<leader>gdo', ':DiffviewOpen<cr>', desc = '[o]pen' },
     { '<leader>gs', ':Gitsigns<cr>', desc = 'git [s]igns' },
-    { '<leader>gwc', ":lua require('telescope').extensions.git_worktree.create_git_worktree()<cr>", desc = 'worktree create' },
-    { '<leader>gws', ":lua require('telescope').extensions.git_worktree.git_worktrees()<cr>", desc = 'worktree switch' },
+    { '<leader>cc', ':ZenMode<CR>', desc = 'toggle zenmode' },
     { '<leader>h', group = '[h]elp / [h]ide / debug' },
-    { '<leader>hc', group = '[c]onceal' },
     { '<leader>hc', toggle_conceal, desc = '[c]onceal toggle' },
     { '<leader>ht', group = '[t]reesitter' },
     { '<leader>htt', vim.treesitter.inspect_tree, desc = 'show [t]ree' },
@@ -372,28 +400,16 @@ wk.add({
     },
     { '<leader>lde', vim.diagnostic.enable, desc = '[e]nable' },
     { '<leader>le', vim.diagnostic.open_float, desc = 'diagnostics (show hover [e]rror)' },
-    { '<leader>lg', ':Neogen<cr>', desc = 'neo[g]en docstring' },
-    { '<leader>o', group = '[o]tter & c[o]de' },
-    -- { "<leader>oa", require'otter'.activate, desc = "otter [a]ctivate" },
-    -- { "<leader>ob", insert_bash_chunk, desc = "[b]ash code chunk" },
-    -- { "<leader>oc", "O# %%<cr>", desc = "magic [c]omment code chunk # %%" },
-    -- { "<leader>od", require'otter'.activate, desc = "otter [d]eactivate" },
-    -- { "<leader>oj", insert_julia_chunk, desc = "[j]ulia code chunk" },
-    -- { "<leader>ol", insert_lua_chunk, desc = "[l]lua code chunk" },
-    -- { "<leader>oo", insert_ojs_chunk, desc = "[o]bservable js code chunk" },
-    -- { "<leader>op", insert_py_chunk, desc = "[p]ython code chunk" },
-    -- { "<leader>or", insert_r_chunk, desc = "[r] code chunk" },
     { '<leader>o', group = 'Obsidian' },
     { '<leader>oo', '<cmd>ObsidianOpen<cr>', desc = 'Open note' },
     { '<leader>od', '<cmd>ObsidianDailies -10 0<cr>', desc = 'Daily notes' },
-    { '<leader>op', '<cmd>ObsidianPasteImg<cr>', desc = 'Paste image' },
+    -- { '<leader>op', '<cmd>ObsidianPasteImg<cr>', desc = 'Paste image' },
     { '<leader>oq', '<cmd>ObsidianQuickSwitch<cr>', desc = 'Quick switch' },
     { '<leader>os', '<cmd>ObsidianSearch<cr>', desc = 'Search' },
     { '<leader>ot', '<cmd>ObsidianTags<cr>', desc = 'Tags' },
     { '<leader>ol', '<cmd>ObsidianLinks<cr>', desc = 'Links' },
     { '<leader>ob', '<cmd>ObsidianBacklinks<cr>', desc = 'Backlinks' },
-    { '<leader>om', '<cmd>ObsidianTemplate<cr>', desc = 'Template' },
-    { '<leader>on', '<cmd>ObsidianQuickSwitch nav<cr>', desc = 'Nav' },
+    -- { '<leader>om', '<cmd>ObsidianTemplate<cr>', desc = 'Template' },
     { '<leader>or', '<cmd>ObsidianRename<cr>', desc = 'Rename' },
     { '<leader>oc', '<cmd>ObsidianTOC<cr>', desc = 'Contents (TOC)' },
     {
@@ -411,7 +427,7 @@ wk.add({
         ---@param dt number
         ---@return obsidian.Path
         local function weekly_note_path(dt)
-          return client.dir / os.date('06-temporal/weekly/week-of-%Y-%m-%d.md', dt)
+          return client.dir / os.date('04-projects/weekly/weekly-review-%Y-%m-%d.md', dt)
         end
         ---@param dt number
         ---@return string
@@ -469,24 +485,24 @@ wk.add({
         -- Define the template with explicit double line breaks between sections
         local template = [[
 ## Progress Review (25 minutes)
-- Assess completion status of each project milestone
-- Document specific achievements and blockers
-- Calculate time spent on each major category of work
-- Note any patterns in productivity or challenges
+- Which projects are currently active?
+- Identify any projects on hold and why
+- What did you work on this week?
+- For each active project:
+    - What specific tasks or milestones did you complete?
+    - What blockers or challenges did you encounter?
 
 
 ## Next Week Planning (25 minutes)
-- Set 1-3 primary objectives for each project
-- Identify specific textbook sections/papers to study
-- Pre-schedule any flexible meetings or collaborations
-- Map deadlines and create buffer time for unforeseen issues
+- What are your 1-3 most important goals for next week?
+- Which projects need the most attention right now?
+- What are the specific deliverables or milestones you're targeting?
+- When are your focused work blocks?
 
 
 ## Reflection & Adjustment (10 minutes)
-- Review your productivity metrics
-- Adjust time allocations based on progress
-- Note any schedule modifications needed
-- Document lessons learned
+- What worked well?
+- What needs to change?
 ]]
 
         -- This function will insert the template into the note
@@ -562,7 +578,7 @@ wk.add({
           end,
         })
       end,
-      desc = 'Weeklies with Template',
+      desc = 'Weekly Review',
     },
     {
       mode = { 'v' },
@@ -597,37 +613,6 @@ wk.add({
         desc = 'Tags',
       },
     },
-    { '<leader>q', group = '[q]uarto + [q]uartz' },
-    {
-      '<leader>qq',
-      function()
-        local file = vim.fn.expand '%'
-        vim.cmd('!quarto render ' .. file)
-      end,
-      desc = 'render [Q]uarto File',
-    }, -- Added mnemonic and description
-    -- { "<leader>qq", function()  -- Changed to <leader>qp for preview to avoid conflict with <leader>qr
-    --   local file = vim.fn.expand("%")
-    --   vim.cmd("!quarto preview " .. file)
-    -- end, desc = "Preview [Q]uarto File" }, -- Added mnemonic and description
-    -- {
-    --   '<leader>qE',
-    --   function()
-    --     require('otter').export(true)
-    --   end,
-    --   desc = '[E]xport with overwrite',
-    -- },
-    { '<leader>qa', ':QuartoActivate<cr>', desc = '[a]ctivate' },
-    -- { '<leader>qe', require('otter').export, desc = '[e]xport' },
-    { '<leader>qh', ':QuartoHelp ', desc = '[h]elp' },
-    -- { "<leader>qp", ":lua require'quarto'.quartoPreview()<cr>", desc = "[p]review" },
-    { '<leader>qc', ":lua require'quarto'.quartoClosePreview()<cr>", desc = '[q]uiet preview' },
-    { '<leader>qr', group = '[r]un' },
-    { '<leader>qra', ':QuartoSendAll<cr>', desc = 'run [a]ll' },
-    { '<leader>qrb', ':QuartoSendBelow<cr>', desc = 'run [b]elow' },
-    { '<leader>qrr', ':QuartoSendAbove<cr>', desc = 'to cu[r]sor' },
-    { '<leader>r', group = '[r] R specific tools' },
-    -- { "<leader>rt", show_r_table, desc = "show [t]able" },
     { '<leader>v', group = '[v]im' },
     { '<leader>vc', ':Telescope colorscheme<cr>', desc = '[c]olortheme' },
     { '<leader>vh', ':execute "h " . expand("<cword>")<cr>', desc = 'vim [h]elp for current word' },
@@ -636,88 +621,141 @@ wk.add({
     { '<leader>vs', ':e $MYVIMRC | :cd %:p:h | split . | wincmd k<cr>', desc = '[s]ettings, edit vimrc' },
     { '<leader>vt', toggle_light_dark_theme, desc = '[t]oggle light/dark theme' },
     { '<leader>x', group = 'e[x]ecute' },
-    -- { "<leader>xx", ":w<cr>:source %<cr>", desc = "[x] source %" },
+    { '<leader>xx', ':w<cr>:source %<cr>', desc = '[x] source %' },
   },
 }, { mode = 'n' })
 
--- vim.api.nvim_set_keymap('i', '<C-l>', '<c-g>u<Esc>[s1z=`]a<c-g>u', { noremap = true, silent = true })
--- unbind ctrl-k in normal mode
 vim.api.nvim_set_keymap('i', '<C-k>', '<nop>', { noremap = true, silent = true })
 
 vim.api.nvim_set_keymap('n', 'zz', ':Alpha<CR>', { noremap = true, silent = true })
---
-local smart_dirs = require 'misc.telescope_repos'
 
--- Create a command to call it
-vim.api.nvim_create_user_command('S', function()
-  smart_dirs.smart_cd()
-end, {})
-wk.add({
-  {
-    '<leader>fs',
-    function()
-      smart_dirs.smart_cd()
-    end,
-    desc = '[S]mart directory navigation',
-  },
-}, { mode = 'n', silent = true })
+-- Helper function to get the word under the cursor and escape it for regex
+-- Define helper function only ONCE
+local function get_escaped_cword()
+  local word = vim.fn.expand '<cword>'
+  -- Escape characters that have special meaning in Vim's regex
+  -- Using the same escaping as you had: [[\/.*$^]]
+  local escaped_word = vim.fn.escape(word, [[\/.*$^]])
+  return escaped_word
+end
 
--- wk.add({
---   {
---     '<leader>an',
---     function()
---       local file = vim.fn.expand '%:p' -- Get the absolute path of the current file
---       local cmd = string.format('/Users/user/repos/scripts/apy-update.py -u %s', vim.fn.shellescape(file))
---       vim.cmd('!' .. cmd)
---     end,
---     desc = 'Run apy-update.py on current file',
---   },
--- }, { mode = 'n', silent = true })
+-- Single, unified function for setting up the replacement prompt
+local function setup_cword_replace_prompt(confirm)
+  local escaped_word = get_escaped_cword()
+  if escaped_word == '' then
+    vim.notify('No word under cursor', vim.log.levels.WARN)
+    return
+  end
 
--- wk.add({
---   { '<leader>us', { [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], desc = 'Replace word under cursor globally' } },
---   { '<leader>uc', { [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gci<Left><Left><Left>]], desc = 'Replace word under cursor with confirmation' } },
---   { '<leader>uf', { [[:/\\<<C-r><C-w>\\><CR>]], desc = 'Search word under cursor' } },
--- }, { mode = 'n', silent = true })
+  -- Determine command flags based on the 'confirm' argument
+  -- This now correctly uses the passed boolean value
+  local cmd_flags = confirm and 'gci' or 'gI' -- gci = global, confirm, ignorecase | gI = global, Ignorecase
 
--- Search and replace the word under cursor globally
-vim.keymap.set('n', '<leader>us', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { silent = true })
--- Search and replace the word under cursor with confirmation
-vim.keymap.set('n', '<leader>ur', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gci<Left><Left><Left>]], { silent = true })
+  -- Construct substitute command with an EMPTY replacement part
+  -- Format: :%s/\<word\>//flags
+  local cmd = string.format('%%s/\\<%s\\>//%s', escaped_word, cmd_flags)
 
-require 'config.quartz_terminals'
+  -- Use feedkeys to place the command on the command line without executing
+  vim.fn.feedkeys(':' .. cmd, 'nt')
 
+  -- Calculate how many times to press <Left> to position the cursor
+  local num_left_presses = string.len(cmd_flags) + 1
+  local left_keys_str = string.rep('<Left>', num_left_presses)
+
+  -- Use nvim_feedkeys to simulate the <Left> presses
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(left_keys_str, true, false, true), 'n', false)
+end
+
+ -- disable_obsidian_frontmatter: true
 function ToggleObsidianFrontmatter()
   -- Get the current client instance
   local obsidian = require 'obsidian'
   local client = obsidian.get_client()
-
   if not client then
     vim.notify('No active Obsidian client found', vim.log.levels.ERROR)
     return
   end
 
+  -- Get the current note
+  local current_note = client:current_note()
+  if not current_note then
+    vim.notify('No active note found', vim.log.levels.ERROR)
+    return
+  end
+
+  -- Check if the current note has frontmatter that disables obsidian frontmatter management
+  local disable_for_note = false
+  if current_note.metadata and current_note.metadata.disable_obsidian_frontmatter then
+    disable_for_note = current_note.metadata.disable_obsidian_frontmatter
+  end
+
   -- Get the current configuration
   local current_config = client.opts
-
-  -- Toggle the disable_frontmatter option
-  current_config.disable_frontmatter = not current_config.disable_frontmatter
-
+  
+  -- Determine the new state based on note-specific setting or toggle global setting
+  local new_state
+  if disable_for_note then
+    -- If note specifically disables it, ensure it's disabled
+    new_state = true
+    vim.notify('Frontmatter management disabled by note setting', vim.log.levels.INFO)
+  else
+    -- Toggle the global disable_frontmatter option
+    new_state = not current_config.disable_frontmatter
+  end
+  
+  current_config.disable_frontmatter = new_state
+  
   -- Re-setup with the modified config
   obsidian.setup(current_config)
-
-  -- Notify the user
-  local state = current_config.disable_frontmatter and 'disabled' or 'enabled'
-  vim.notify('Obsidian frontmatter management ' .. state, vim.log.levels.INFO)
+  
+  -- Notify the user (only if we actually toggled, not if forced by note setting)
+  if not disable_for_note then
+    local state = current_config.disable_frontmatter and 'disabled' or 'enabled'
+    vim.notify('Obsidian frontmatter management ' .. state, vim.log.levels.INFO)
+  end
 end
 
--- Add a keybinding
-vim.api.nvim_set_keymap(
-  'n',
-  '<leader>of',
-  [[<cmd>lua ToggleObsidianFrontmatter()<CR>]],
-  { noremap = true, silent = true, desc = 'Toggle Obsidian frontmatter' }
-)
+-- Alternative function that only checks frontmatter setting without toggling
+function CheckAndApplyObsidianFrontmatterSetting()
+  local obsidian = require 'obsidian'
+  local client = obsidian.get_client()
+  if not client then
+    return
+  end
+
+  local current_note = client:current_note()
+  if not current_note then
+    return
+  end
+
+  -- Check if the current note has frontmatter that disables obsidian frontmatter management
+  if current_note.metadata and current_note.metadata.disable_obsidian_frontmatter then
+    local current_config = client.opts
+    current_config.disable_frontmatter = current_note.metadata.disable_obsidian_frontmatter
+    obsidian.setup(current_config)
+  end
+end
+
+wk.add({
+  { '<leader>u', group = '[U]tilities' },
+  {
+    '<leader>us',
+    -- Use an anonymous function to call the unified function with confirm = false
+    function()
+      setup_cword_replace_prompt(false)
+    end,
+    desc = 'Global Replace cword (No Confirm)', -- Updated description for clarity
+  },
+  {
+    '<leader>uc',
+    -- Use an anonymous function to call the unified function with confirm = true
+    function()
+      setup_cword_replace_prompt(true)
+    end,
+    desc = 'Global Replace cword (Confirm)', -- Updated description for clarity
+  },
+  { '<leader>of', ToggleObsidianFrontmatter, desc = '[T]oggle Obsidian Frontmatter Off/On' },
+}, { mode = 'n', silent = true })
 
 -- set keybinds for both INSERT and VISUAL.
 vim.api.nvim_set_keymap('i', '<C-n>', '<Plug>luasnip-next-choice', {})
@@ -761,7 +799,7 @@ vim.keymap.set('n', '<leader>tc', function()
     prompt_title = 'Completed Tasks',
     -- search = [[- \[x\] `done:]], -- Regex to match the text "`- [x] `done:"
     -- search = "^- \\[x\\] `done:", -- Matches lines starting with "- [x] `done:"
-    search = '^\\s*- \\[x\\] `done:', -- also match blank spaces at the beginning
+    -- search = '^\\s*- \\[x\\] `done:', -- also match blank spaces at the beginning
     search = '^\\s*- \\[x\\] ',
     search_dirs = { vim.fn.getcwd() }, -- Restrict search to the current working directory
     use_regex = true, -- Enable regex for the search term

@@ -1,4 +1,5 @@
 return {
+  { dir = '/Users/user/repos/public/do-stata.nvim', opts = { stata_ver = 'StataMP' }, ft = { 'stata' } },
 
   -- disables hungry features for files larget than 2MB
   { 'LunarVim/bigfile.nvim' },
@@ -12,7 +13,7 @@ return {
   },
 
   { -- commenting with e.g. `gcc` or `gcip`
-    -- respects TS, so it works in quarto documents 'numToStr/Comment.nvim',
+    -- respects TS
     'numToStr/Comment.nvim',
     version = nil,
     cond = function()
@@ -20,10 +21,6 @@ return {
     end,
     branch = 'master',
     config = true,
-  },
-
-  { -- format things as tables
-    'godlygeek/tabular',
   },
 
   { -- Autoformat
@@ -35,15 +32,12 @@ return {
     config = function()
       require('conform').setup {
         notify_on_error = false,
-        format_on_save = {
-          timeout_ms = 500,
-          lsp_fallback = true,
-        },
         formatters_by_ft = {
           lua = { 'mystylua' },
           python = { 'black' },
-          quarto = { 'injected' },
           r = { 'air' },
+          php = { 'php_cs_fixer' },
+          twig = { 'prettier_twig' },
         },
         formatters = {
           mystylua = {
@@ -59,6 +53,21 @@ return {
             command = 'black',
             args = { '-' },
             stdin = true, -- ensure Black reads from STDIN
+          },
+          php_cs_fixer = {
+            command = 'php-cs-fixer',
+            args = { 'fix', '--quiet', '--using-cache=no', '$FILENAME' },
+            stdin = false,
+          },
+          prettier_twig = {
+            command = 'prettier',
+            args = {
+              '--stdin-filepath',
+              '$FILENAME',
+              '--plugin',
+              'prettier-plugin-twig-melody',
+            },
+            stdin = true,
           },
         },
       }

@@ -129,9 +129,9 @@ vim.api.nvim_create_autocmd({ 'BufEnter', 'BufNew' }, {
   end,
 })
 
--- Setup autocommands for Markdown and Quarto filetypes
+-- Setup autocommands for Markdown 
 vim.api.nvim_create_autocmd('InsertCharPre', {
-  pattern = { '*.md', '*.qmd', '*.markdown' },
+  pattern = { '*.md', '*.markdown' },
   callback = function()
     _G.auto_capitalize_md()
   end,

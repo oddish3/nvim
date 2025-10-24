@@ -1,7 +1,6 @@
 return {
   'tpope/vim-abolish',
-  -- enabled = false,
-  lazy = false,
+  event = 'VeryLazy',
   config = function()
     vim.cmd [[
       " Health Economics Terms (previous terms remain the same)
