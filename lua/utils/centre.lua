@@ -1,46 +1,73 @@
 local M = {}
--- Store the global default scrolloff value at startup
-local global_original_scrolloff = vim.o.scrolloff
 
-vim.api.nvim_create_user_command('ToggleCenteredMode', function()
-  local buf = vim.api.nvim_get_current_buf()
-  local win = vim.api.nvim_get_current_win()
+_G.augroup = function(name)
+  return vim.api.nvim_create_augroup(('simple_%s'):format(name), { clear = true })
+end
 
-  -- Use a window variable (vim.w) to track the state *for this window*.
-  -- Using a buffer variable (vim.b) could lead to confusion if the same
-  -- buffer is open in multiple windows.
-  local is_centered = vim.w[win].centered_mode
-
-  if not is_centered then
-    -- Store the window's original scrolloff in a window variable
-    vim.w[win].original_scrolloff = vim.wo[win].scrolloff
-    -- Set the window variable state
-    vim.w[win].centered_mode = true
-    -- Set window-local scrolloff (use vim.wo for window-local options)
-    vim.wo[win].scrolloff = 999
-    -- Optional: Center the view once when turning it on
-    vim.cmd 'normal! zz'
-    print('Centered mode ON (Window: ' .. win .. ')')
-  else
-    -- Restore the original window-local scrolloff from the window variable,
-    -- or fall back to the global default if not found (e.g., after config reload)
-    vim.wo[win].scrolloff = vim.w[win].original_scrolloff or global_original_scrolloff
-    -- Clear the window variable state
-    vim.w[win].centered_mode = nil
-    vim.w[win].original_scrolloff = nil -- Clean up stored value
-    print('Centered mode OFF (Window: ' .. win .. ')')
-    -- Optional: Recenter based on new scrolloff value if needed
-    -- vim.cmd("normal! z.")
+local function maintain_center_padding()
+  local line = vim.api.nvim_win_get_cursor(0)[1]
+  local total_lines = vim.api.nvim_buf_line_count(0)
+  local win_height = vim.api.nvim_win_get_height(0)
+  local needed_padding = math.floor(win_height / 2) - 5
+  local current_padding = total_lines - line
+  
+  if current_padding < needed_padding then
+    local lines_to_add = needed_padding - current_padding
+    local padding = {}
+    for i = 1, lines_to_add do
+      table.insert(padding, "")
+    end
+    vim.api.nvim_buf_set_lines(0, -1, -1, false, padding)
   end
-end, {})
+end
 
--- Map to a key
-vim.keymap.set('n', '<leader>cc', ':ToggleCenteredMode<CR>', { noremap = true, silent = true, desc = 'Toggle Centered Mode' })
+local function remove_trailing_empty_lines()
+  local total_lines = vim.api.nvim_buf_line_count(0)
+  local last_non_empty = total_lines
+  
+  -- Find the last non-empty line
+  for i = total_lines, 1, -1 do
+    local line = vim.api.nvim_buf_get_lines(0, i - 1, i, false)[1]
+    if line ~= "" then
+      last_non_empty = i
+      break
+    end
+  end
+  
+  -- Remove trailing empty lines
+  if last_non_empty < total_lines then
+    vim.api.nvim_buf_set_lines(0, last_non_empty, -1, false, {})
+  end
+end
 
--- If this is in its own file like lua/utils/centre.lua, you might need:
--- local M = {}
--- return M
--- And then require it in your init.lua: require('utils.centre')
--- If it's directly in init.lua, you don't need the M table.
+vim.api.nvim_create_autocmd({"InsertEnter", "InsertLeave", "CursorMovedI"}, {
+  pattern = "*.md",
+  callback = maintain_center_padding,
+})
+
+-- Only remove padding when leaving buffer (not on save)
+vim.api.nvim_create_autocmd("BufLeave", {
+  pattern = "*.md",
+  callback = remove_trailing_empty_lines,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown", 
+  callback = function()
+    vim.opt_local.scrolloff = 999
+  end,
+})
+
+-- auto trim trailing whitespace (silenced)
+vim.api.nvim_create_autocmd('BufWritePost', {
+  pattern = '*.md',
+  group = augroup 'trim_whitespace',
+  callback = function()
+    local curpos = vim.api.nvim_win_get_cursor(0)
+    -- Silent substitution - no output messages
+    vim.cmd [[silent! keeppatterns %s/\s\+$//e]]
+    vim.api.nvim_win_set_cursor(0, curpos)
+  end,
+})
 
 return M

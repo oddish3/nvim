@@ -1,138 +1,94 @@
--- global options
+-- Global options tuned for a lean writing environment.
 
-local animals = require('misc.style').animals
-DefaultConcealLevel = 0
-FullConcealLevel = 3
-
--- proper colors
-vim.opt.termguicolors = true
-
--- show insert mode in terminal buffers
-vim.api.nvim_set_hl(0, 'TermCursor', { fg = '#A6E3A1', bg = '#A6E3A1' })
-
--- disable fill chars (the ~ after the buffer)
-vim.o.fillchars = 'eob: '
-
--- more opinionated
-vim.opt.number = true -- show linenumbers
-vim.opt.mouse = 'a' -- enable mouse
-vim.opt.mousefocus = true
-vim.opt.clipboard:append 'unnamedplus' -- use system clipboard
-
-vim.opt.timeoutlen = 400 -- until which-key pops up
-vim.opt.updatetime = 250 -- for autocommands and hovers
-
--- don't ask about existing swap files
-vim.opt.shortmess:append 'A'
-
--- mode is already in statusline
-vim.opt.showmode = false
-
--- use less indentation
-local tabsize = 2
-vim.opt.expandtab = true
-vim.opt.shiftwidth = tabsize
-vim.opt.tabstop = tabsize
-
--- space as leader
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
+vim.g.markdown_frontmatter = true
 
--- smarter search
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
 
--- indent
-vim.opt.smartindent = true
-vim.opt.breakindent = true
+local opt = vim.opt
+local o = vim.o
+o.smartcase = true
+o.smartindent = true
+o.ignorecase = true
 
--- Sets how neovim will display certain whitespace in the editor.
---  See :help 'list'
---  and :help 'listchars'
-vim.opt.list = true
-vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+opt.termguicolors = true
+opt.number = true
+opt.relativenumber = true
+opt.signcolumn = 'yes'
+opt.wrap = true
+opt.linebreak = true
+opt.breakindent = true
+opt.mouse = 'a'
+opt.clipboard = 'unnamedplus'
+opt.fillchars = { eob = ' ' }
+opt.swapfile = false
+opt.backup = false
+opt.writebackup = false
+opt.undofile = true
+opt.updatetime = 200
+opt.timeoutlen = 300
+opt.showmode = false
+opt.expandtab = true
+opt.shiftwidth = 2
+opt.tabstop = 2
+opt.softtabstop = 2
+opt.smartindent = true
+opt.list = false
+opt.scrolloff = 6
+opt.sidescrolloff = 4
+opt.conceallevel = 2
+opt.concealcursor = ""
+-- subtle cursorline color
+vim.cmd([[highlight CursorLine guibg=#2E2E2E ctermbg=236]])
+local wo = vim.wo
+wo.cursorline = true
+wo.cursorcolumn = false
+opt.completeopt = 'menuone,noselect'
+opt.splitbelow = true
+opt.splitright = true
+opt.laststatus = 3
 
--- consistent number column
-vim.opt.signcolumn = 'yes:1'
-
--- how to show autocomplete menu
-vim.opt.completeopt = 'menuone,noinsert'
-
--- global statusline
-vim.opt.laststatus = 3
-
-vim.cmd [[
-let g:currentmode={
-       \ 'n'  : '%#String# NORMAL ',
-       \ 'v'  : '%#Search# VISUAL ',
-       \ 's'  : '%#ModeMsg# VISUAL ',
-       \ "\<C-V>" : '%#Title# V·Block ',
-       \ 'V'  : '%#IncSearch# V·Line ',
-       \ 'Rv' : '%#String# V·Replace ',
-       \ 'i'  : '%#ModeMsg# INSERT ',
-       \ 'R'  : '%#Substitute# R ',
-       \ 'c'  : '%#CurSearch# Command ',
-       \ 't'  : '%#ModeMsg# TERM ',
-       \}
-]]
-
-math.randomseed(os.time())
-local i = math.random(1, #animals)
--- vim.opt.statusline = '%{%g:currentmode[mode()]%} %{%reg_recording()%} %* %t | %y | %* %= c:%c l:%l/%L %p%% %#NonText# ' .. animals[i] .. ' %*'
-vim.opt.statusline = '%{%g:currentmode[mode()]%} %{%reg_recording()%} %* %t | %y | %* '
-  .. '%= c:%c l:%l/%L %p%% %#NonText# %*'
-  .. ' '
-  .. '%{%v:lua.require("utils.wordcount").get_word_count_info()%} '
-  .. animals[i]
-
--- vim.opt.statusline = '%{%g:currentmode[mode()]%} %{%reg_recording()%} %* %t | %y | %* | '
---   .. ' c:%c l:%l/%L %p%% %#NonText# '
---   .. animals[i]
---   .. ' '
---   .. '%=%{%v:lua.require("utils.wordcount").get_word_count_info()%} %*'
-
--- hide cmdline when not used
-vim.opt.cmdheight = 1
-
--- split right and below by default
-vim.opt.splitright = true
-vim.opt.splitbelow = true
-
---tabline
-vim.opt.showtabline = 1
-
---windowline
-vim.opt.winbar = '%f'
-
--- don't continue comments automagically
--- https://neovim.io/doc/user/options.html#'formatoptions'
-vim.opt.formatoptions:remove 'c'
-vim.opt.formatoptions:remove 'r'
-vim.opt.formatoptions:remove 'o'
-
--- scroll before end of window
-vim.opt.scrolloff = 5
-
--- (don't == 0) replace certain elements with prettier ones
-vim.opt.conceallevel = DefaultConcealLevel
--- vim.opt_local.conceallevel = 2
-
--- diagnostics
 vim.diagnostic.config {
-  virtual_text = true,
+  virtual_text = false,
   underline = true,
   signs = true,
 }
 
--- add new filetypes
+-- Treat .qmd files as Quarto/Markdown so fences inherit markdown rules.
 vim.filetype.add {
-  extension = {
-    ojs = 'javascript',
-  },
-  pattern = {
-  },
+  extension = { qmd = 'quarto' },
 }
 
--- additional builtin vim packages
--- filter quickfix list with Cfilter
-vim.cmd.packadd 'cfilter'
+-- Re-use markdown parsers for Quarto buffers (inline + block grammars).
+local ts = vim.treesitter
+if ts and ts.language then
+  ts.language.register('markdown', 'quarto')
+  ts.language.register('markdown_inline', 'quarto')
+end
+
+-- Populate fenced language map so the regex highlighter recognises common engines.
+do
+  local existing = vim.g.markdown_fenced_languages or {}
+  local seen = {}
+
+  for _, entry in ipairs(existing) do
+    seen[entry] = true
+  end
+
+  local extras = {
+    'bash=sh',
+    'r',
+    'lua',
+  }
+
+  for _, lang in ipairs(extras) do
+    if not seen[lang] then
+      table.insert(existing, lang)
+      seen[lang] = true
+    end
+  end
+
+  vim.g.markdown_fenced_languages = existing
+end
+
+

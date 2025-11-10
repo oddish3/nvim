@@ -1,9 +1,38 @@
 local M = {}
+local latex_utils = require 'utils.luasnip-latex'
 
-local RAW_PREFIX = '\\'
+local RAW_PREFIX = ';'  -- Changed from backslash
 
 -- Flag to track if we need to remove the prefix
 local remove_prefix = false
+
+-- Check if cursor is in YAML frontmatter
+local function is_in_yaml_frontmatter()
+  local line_num = vim.api.nvim_win_get_cursor(0)[1]
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  
+  -- Check if file starts with ---
+  if #lines == 0 or lines[1] ~= '---' then
+    return false
+  end
+  
+  -- Find the closing ---
+  local closing_line = nil
+  for i = 2, #lines do
+    if lines[i] == '---' then
+      closing_line = i
+      break
+    end
+  end
+  
+  -- If no closing --- found, assume we're still in frontmatter
+  if not closing_line then
+    return line_num > 1
+  end
+  
+  -- Check if current line is between the two ---
+  return line_num > 1 and line_num <= closing_line
+end
 
 -- Check if the cursor is within inline code
 local function is_in_inline_code(line, col)
@@ -41,11 +70,13 @@ local function auto_capitalize_md()
     return
   end
 
-  -- Use luasnip-latex-snippets for code block and math detection
-  local latex_snippets = require 'luasnip-latex-snippets'
+  -- Don't capitalize in YAML frontmatter
+  if is_in_yaml_frontmatter() then
+    return
+  end
 
   -- don't capitalize if we're in a code block or math zone
-  if latex_snippets.is_in_code_block() or latex_snippets.is_in_math() then
+  if latex_utils.in_code_block() or latex_utils.in_mathzone() then
     return
   end
 
