@@ -1,6 +1,8 @@
 local M = {}
 local latex_utils = require 'utils.luasnip-latex'
 
+vim.g.auto_capitalize_enabled_global = vim.g.auto_capitalize_enabled_global ~= false
+
 local RAW_PREFIX = ';'  -- Changed from backslash
 
 -- Flag to track if we need to remove the prefix
@@ -64,9 +66,8 @@ end
 
 -- Auto-capitalization function
 local function auto_capitalize_md()
-  -- Check if auto-capitalize is enabled for this buffer
-  local enabled = vim.b.auto_capitalize_enabled
-  if enabled == false then
+  -- Check if auto-capitalize is enabled for this buffer or globally
+  if not M.is_enabled() then
     return
   end
 
@@ -107,7 +108,6 @@ local function auto_capitalize_md()
   end
 
   -- Get the character before the cursor
-  local prev_char = line:sub(col_num, col_num)
   local trimmed_line = line:sub(1, col_num):match '^%s*(.-)%s*$'
 
   -- Patterns after which to capitalize
@@ -150,12 +150,35 @@ end
 _G.auto_capitalize_md = auto_capitalize_md
 _G.remove_prefix_character = remove_prefix_character
 
+local function is_markdown_buffer(buf)
+  local ft = vim.bo[buf].filetype
+  return ft == 'markdown' or ft == 'quarto'
+end
+
+function M.is_enabled(buf)
+  buf = buf or vim.api.nvim_get_current_buf()
+  local value = vim.b[buf].auto_capitalize_enabled
+  if value ~= nil then
+    return value ~= false
+  end
+  return vim.g.auto_capitalize_enabled_global ~= false
+end
+
+function M.set_enabled(state)
+  vim.g.auto_capitalize_enabled_global = state and true or false
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) and is_markdown_buffer(buf) then
+      vim.b[buf].auto_capitalize_enabled = vim.g.auto_capitalize_enabled_global
+    end
+  end
+end
+
 -- Initialize auto-capitalize as enabled by default for new buffers
 vim.api.nvim_create_autocmd({ 'BufEnter', 'BufNew' }, {
   pattern = { '*.md', '*.qmd', '*.markdown' },
   callback = function()
     if vim.b.auto_capitalize_enabled == nil then
-      vim.b.auto_capitalize_enabled = true
+      vim.b.auto_capitalize_enabled = vim.g.auto_capitalize_enabled_global
     end
   end,
 })
@@ -176,18 +199,6 @@ vim.api.nvim_create_autocmd('TextChangedI', {
   end,
 })
 
--- Add command to toggle auto-capitalization
-vim.api.nvim_create_user_command('ToggleAutoCapitalize', function()
-  local current = vim.b.auto_capitalize_enabled
-  if current == nil then
-    current = true
-  end
-  vim.b.auto_capitalize_enabled = not current
-  print('Auto-capitalize ' .. (not current and 'enabled' or 'disabled'))
-end, {})
-
--- Optional: Add keymapping to toggle auto-capitalization
-vim.keymap.set('n', '<leader>tc', ':ToggleAutoCapitalize<CR>', { noremap = true, silent = true })
 
 -- Return the module table
 return M

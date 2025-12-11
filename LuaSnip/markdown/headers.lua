@@ -150,13 +150,13 @@ ls.add_snippets('markdown', {
   }),
 }, { type = 'autosnippets' })
 
-ls.add_snippets('markdown', {
-  s(
-    { trig = 'bold', name = 'Insert bold text', dscr = 'Insert bold text' },
-    fmt('**{}**{}', { i(1, ls.SELECTION), i(0) }),
-    { -- Add explicit snippet options
-      condition = utils.not_in_mathzone,
-      show_condition = utils.not_in_mathzone -- New key for completion filtering
-    }
-  )
-})
+-- ls.add_snippets('markdown', {
+--   s(
+--     { trig = 'bold', name = 'Insert bold text', name = 'Insert bold text' },
+--     fmt('**{}**{}', { i(1, ls.SELECTION), i(0) }),
+--     { -- Add explicit snippet options
+--       condition = utils.not_in_mathzone,
+--       show_condition = utils.not_in_mathzone -- New key for completion filtering
+--     }
+--   )
+-- })
