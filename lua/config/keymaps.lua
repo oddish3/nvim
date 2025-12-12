@@ -14,7 +14,7 @@ end
 
 wk.add({
 	{ "<esc>", "<cmd>noh<cr>", desc = "remove search highlight" },
-  { "<leader>e", group = "editor" },
+	{ "<leader>e", group = "editor" },
 	{ "<leader>f", group = "[f]ind (picker)" },
 	-- we have autocomplete for citations but note picker is nice
 	{
@@ -77,6 +77,8 @@ wk.add({
 
 	-- PROJECTS module
 	{ "<leader>p", group = "Projects" },
+	{ "<leader>pc", ":Code<cr>", desc = "open [c]ode repo " },
+	{ "<leader>pd", ":Deadlines<cr>", desc = "view [d]eadlines" },
 	{
 		"<leader>pf",
 		function()
@@ -84,11 +86,15 @@ wk.add({
 				cwd = "/Users/user/repos/quartz/content/current/",
 			})
 		end,
-		desc = "[f]iles",
+		desc = "pick current [f]iles",
 	},
-	{ "<leader>pp", ":Project<cr>", desc = "[P]roject list / switch" },
-	{ "<leader>pd", ":Deadlines<cr>", desc = "View [D]eadlines" },
-	{ "<leader>pm", ":Meet<cr>", desc = "Add [m]eeting note" },
+	{
+		"<leader>pg",
+		":LinkCode<cr>",
+		desc = "[g]enerate/go link in code",
+	},
+	{ "<leader>pl", ":Log<cr>", desc = "monthly [l]og" },
+	{ "<leader>pm", ":Meet<cr>", desc = "new [m]eeting note" },
 	{
 		"<leader>pM",
 		function()
@@ -100,14 +106,13 @@ wk.add({
 		end,
 		desc = "pick [M]eeting note",
 	},
-	{ "<leader>pt", ":Todo<cr>", desc = "Open [T]odo list" },
-	{ "<leader>pT", ":Task<cr>", desc = "Add new [T]ask" },
-	{ "<leader>pn", ":MeetingTodos<cr>", desc = "Appe[n]d meeting todos" },
-	{ "<leader>pc", ":Code<cr>", desc = "Open code_repo in [c]ode" },
-	{ "<leader>po", ":Data<cr>", desc = "Open [O]ther (secondary dir)" },
-	{ "<leader>pz", ":Log<cr>", desc = "Monthly [Z] log" },
-	-- { '<leader>pC', ':OpenLink!<cr>', desc = 'Open link in [C]ode' },
-	{ "<leader>pb", ":LinkCode<cr>", desc = "create link + open code" },
+	{ "<leader>po", ":Data<cr>", desc = "open [o]ther (secondary dir)" },
+	{ "<leader>pp", ":Project<cr>", desc = "pick [p]roject" },
+	{ "<leader>ps", ":MeetingTodos<cr>", desc = "[s]end meeting todos" },
+	{ "<leader>pt", ":Todo<cr>", desc = "open [t]odo list" },
+	{ "<leader>pT", ":Task<cr>", desc = "new [T]ask" },
+
+	-- both
 	{ "<leader>oD", ":Dailies <cr>", desc = "Daily notes picker" },
 
 	-- obsidian
@@ -234,12 +239,12 @@ wk.add({
 		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.docx --resource-path=%:p:h --lua-filter=/Users/user/repos/scripts/remove-dates.lua'<CR>",
 		desc = "Convert to Word with E[X]ternal Images",
 	},
-  	{
+	{
 		"<leader>paw3",
 		'<cmd>TermExec cmd=\'pandoc "%:p" -o "%:p:r.docx" --lua-filter=/Users/user/repos/scripts/include-files.lua --lua-filter=/Users/user/repos/scripts/remove-dates.lua\'<CR>',
 		desc = "include [t]able to word",
 	},
-  	{
+	{
 		"<leader>paw4",
 		"<cmd>TermExec cmd='pandoc %:p -s -o %:p:r.docx --citeproc --bibliography=%:p:h/references.bib --reference-doc=/Users/user/Documents/reference.docx'<CR>",
 		desc = "[A]dvanced Word (Cites, Images, Ref-Doc)",
@@ -259,10 +264,10 @@ wk.add({
 		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.pdf --lua-filter=/Users/user/repos/scripts/remove-dates.lua' open=0><CR>",
 		desc = "Convert to [p]DF",
 	},
-		-- { "<leader>pav", "<cmd>TermExec cmd='zathura %:p:r.pdf &' open=0<CR>", desc = "[v]iew" }, -- do something like vscode tasks
-  { "<leader>m", group = "[m]arkdown" },
+	-- { "<leader>pav", "<cmd>TermExec cmd='zathura %:p:r.pdf &' open=0<CR>", desc = "[v]iew" }, -- do something like vscode tasks
+	{ "<leader>m", group = "[m]arkdown" },
 	{ "<leader>y", group = "[Y]ank" },
-  {
+	{
 		"<leader>yp",
 		":YankPath <cr>",
 		desc = "Yank path picker",

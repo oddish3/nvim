@@ -199,6 +199,9 @@ function M.setup()
     })
   end
 
+  -- Lightweight footer for Markdown without Obsidian's heavy updates
+  require('utils.light_footer').setup()
+
   -- setup_render_markdown_perf()
 end
 

@@ -1,70 +1,9 @@
 local M = {}
 
-_G.augroup = function(name)
-	return vim.api.nvim_create_augroup(("simple_%s"):format(name), { clear = true })
-end
-local g = vim.g
-
--- restore cursour to last location
-vim.api.nvim_create_autocmd("BufReadPost", {
-	group = augroup("last_loc"),
-	callback = function(event)
-		local exclude = { "gitcommit" }
-		local buf = event.buf
-		if vim.tbl_contains(exclude, vim.bo[buf].filetype) or vim.b[buf].simple_last_loc then
-			return
-		end
-		vim.b[buf].simple_last_loc = true
-		local mark = vim.api.nvim_buf_get_mark(buf, '"')
-		local lcount = vim.api.nvim_buf_line_count(buf)
-		if mark[1] > 0 and mark[1] <= lcount then
-			pcall(vim.api.nvim_win_set_cursor, 0, mark)
-		end
-	end,
-})
-
--- check if file changed
-vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained", "TermClose", "TermLeave" }, {
-	group = augroup("checktime"),
-	callback = function()
-		if vim.o.buftype ~= "nofile" then
-			-- Schedule checktime to run safely after current event loop
-			vim.schedule(function()
-				vim.cmd("checktime")
-			end)
-		end
-	end,
-})
-
--- Highlight on yank
-vim.api.nvim_create_autocmd("TextYankPost", {
-	group = augroup("highlight_yank"),
-	pattern = "*",
-	callback = function()
-		vim.hl.on_yank({ higroup = "IncSearch" })
-	end,
-})
-
--- highlight URL
-if g.enable_highlighturl then
-	local highlighturl_group = augroup("highlighturl")
-	vim.api.nvim_create_autocmd("ColorScheme", {
-		group = highlighturl_group,
-		callback = function()
-			hi("HighlightURL", { default = true, underline = true })
-		end,
-	})
-	vim.api.nvim_create_autocmd({ "VimEnter", "FileType", "BufEnter", "WinEnter" }, {
-		group = highlighturl_group,
-		callback = function(args)
-			for _, win in ipairs(vim.api.nvim_list_wins()) do
-				if vim.api.nvim_win_get_buf(win) == args.buf and not vim.w[win].highlighturl_enabled then
-					Util.set_url_match(win)
-				end
-			end
-		end,
-	})
-end
+-- _G.augroup = function(name)
+-- 	return vim.api.nvim_create_augroup(("simple_%s"):format(name), { clear = true })
+-- end
+-- local g = vim.g
 
 _G.VAULTS = {
 	{ root = vim.fn.expand("~") .. "/repos/quartz/content" },

@@ -175,17 +175,14 @@ local base = {
 		"obsidian-nvim/obsidian.nvim",
 		version = "*",
 		-- enabled = false,
-		lazy = true,
-		cmd = { "Obsidian" },
-		event = {
-			"BufReadPre *.md",
-			"BufNewFile *.md",
-			"BufReadPre *.qmd",
-			"BufNewFile *.qmd",
-		},
-		dependencies = {
-			"nvim-lua/plenary.nvim",
-		},
+		-- lazy = true,
+		-- cmd = { "Obsidian" },
+		-- event = {
+		-- 	"BufReadPre *.md",
+		-- 	"BufNewFile *.md",
+		-- 	"BufReadPre *.qmd",
+		-- 	"BufNewFile *.qmd",
+		-- },
 		opts = {
 			legacy_commands = false,
 			notes_subdir = "concept-bank",
@@ -230,6 +227,9 @@ local base = {
 			ui = {
 				enable = false,
 			},
+			footer = {
+				enabled = false,
+			},
 			checkbox = {
 				order = { " ", "x" },
 			},
@@ -237,6 +237,7 @@ local base = {
 	},
 	{
 		"oddish3/autolist.nvim",
+    -- enabled = false,
 		ft = { "markdown", "text", "tex", "plaintex", "norg" },
 		config = function()
 			require("autolist").setup({})
@@ -456,6 +457,7 @@ local base = {
 			local cmp_utils = require("utils.cmp")
 			return cmp_utils.is_cmp_enabled()
 		end,
+    version = '1.*',
 		event = "InsertEnter",
 		dependencies = {
 			"L3MON4D3/LuaSnip",
