@@ -118,4 +118,41 @@ return {
 			}):map("<leader>um")
 		end,
 	},
+	-- ~/.config/nvim/lua/plugins/format.lua
+
+	{
+		"stevearc/conform.nvim",
+		cond = function()
+			return not mode.is_vscode()
+		end,
+		ft = { "markdown" },
+		opts = {
+			format_on_save = function(bufnr)
+				-- only format markdown on save
+				local ft = vim.bo[bufnr].filetype
+				if ft == "markdown" then
+					return { timeout_ms = 2000, lsp_fallback = true }
+				end
+			end,
+			formatters_by_ft = {
+				markdown = { "prettier" },
+			},
+		},
+	},
+	{
+		"stevearc/conform.nvim",
+		cond = function()
+			return not mode.is_vscode()
+		end,
+		ft = { "markdown" },
+		keys = {
+			{
+				"<leader>cf",
+				function()
+					require("conform").format({ async = true })
+				end,
+				desc = "Format buffer",
+			},
+		},
+	},
 }

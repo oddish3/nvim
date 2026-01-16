@@ -67,12 +67,23 @@ local function render(buf)
   local separator = string.rep("─", vim.fn.strwidth(text))
   local hl_group = "Comment"
   
-  -- Build footer chunks following ObsidianFooter pattern
   local footer_separator = { { separator, hl_group } }
   local footer_contents = { { text, hl_group } }
   local footer_chunks = { footer_separator, footer_contents }
   
-  local row = math.max(vim.api.nvim_buf_line_count(buf) - 1, 0)
+  -- Find the last non-empty line instead of just using line count
+  local total_lines = vim.api.nvim_buf_line_count(buf)
+  local last_non_empty = total_lines
+  
+  for i = total_lines, 1, -1 do
+    local line = vim.api.nvim_buf_get_lines(buf, i - 1, i, false)[1]
+    if line ~= "" then
+      last_non_empty = i
+      break
+    end
+  end
+  
+  local row = math.max(last_non_empty - 1, 0)
   
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
   vim.api.nvim_buf_set_extmark(buf, ns, row, 0, {
@@ -80,23 +91,22 @@ local function render(buf)
     virt_lines_above = false,
   })
 end
-
 function M.setup()
-  group = vim.api.nvim_create_augroup("LightFooter", { clear = true })
-  vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "CursorHoldI", "BufWritePost" }, {
-    group = group,
-    pattern = "*.md",
-    callback = function(ev)
-      render(ev.buf)
-    end,
-  })
-  vim.api.nvim_create_autocmd("BufUnload", {
-    group = group,
-    pattern = "*.md",
-    callback = function(ev)
-      vim.api.nvim_buf_clear_namespace(ev.buf, ns, 0, -1)
-    end,
-  })
+  -- group = vim.api.nvim_create_augroup("LightFooter", { clear = true })
+  -- vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "CursorHoldI", "BufWritePost" }, {
+  --   group = group,
+  --   pattern = "*.md",
+  --   callback = function(ev)
+  --     render(ev.buf)
+  --   end,
+  -- })
+  -- vim.api.nvim_create_autocmd("BufUnload", {
+  --   group = group,
+  --   pattern = "*.md",
+  --   callback = function(ev)
+  --     vim.api.nvim_buf_clear_namespace(ev.buf, ns, 0, -1)
+  --   end,
+  -- })
 end
 
 return M

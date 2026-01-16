@@ -1,11 +1,12 @@
 local M = {}
 
 _G.ProjectSymlink = function()
-  local path = vim.g.project_current_path or require('project').current_project_path()
-  return path and vim.fn.fnamemodify(path, ':t') or '(no project)'
+	local project = require("project")
+	local path = project.get_current_project_state().path
+	return path and vim.fn.fnamemodify(path, ":t") or "(no project)"
 end
 
-vim.cmd [[
+vim.cmd([[
 let g:currentmode = {
 \ 'n'       : '%#String# NORMAL ',
 \ 'no'      : '%#String# O-PENDING ',
@@ -25,18 +26,18 @@ let g:currentmode = {
 \ 'c'       : '%#CurSearch# COMMAND ',
 \ 't'       : '%#ModeMsg# TERMINAL ',
 \ }
-]]
+]])
 
-vim.o.statusline = table.concat {
-  '%{%g:currentmode[mode()]%}',
-  ' ',
-  '%{%reg_recording()%}',
-  ' %* %t | %y | %*',
-  ' %=',
-  ' c:%c l:%l/%L %p%%',
-  ' %#NonText# ',
-  '%{v:lua.ProjectSymlink()}',
-  ' %*',
-}
+vim.o.statusline = table.concat({
+	"%{%g:currentmode[mode()]%}",
+	" ",
+	"%{%reg_recording()%}",
+	" %* %t | %y | %*",
+	" %=",
+	" c:%c l:%l/%L %p%%",
+	" %#NonText# ",
+	"%{v:lua.ProjectSymlink()}",
+	" %*",
+})
 
 return M

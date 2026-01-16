@@ -237,7 +237,7 @@ local base = {
 	},
 	{
 		"oddish3/autolist.nvim",
-    -- enabled = false,
+		-- enabled = false,
 		ft = { "markdown", "text", "tex", "plaintex", "norg" },
 		config = function()
 			require("autolist").setup({})
@@ -289,7 +289,7 @@ local base = {
 					{ "<leader>q", group = "quit/session" },
 					{ "<leader>s", group = "search" },
 					{ "<leader>u", group = "ui", icon = { icon = "󰙵 ", color = "cyan" } },
-					{ "<leader>x", group = "diagnostics/quickfix", icon = { icon = "󱖫 ", color = "green" } },
+					-- { "<leader>x", group = "diagnostics/quickfix", icon = { icon = "󱖫 ", color = "green" } },
 					{ "[", group = "prev" },
 					{ "]", group = "next" },
 					{ "g", group = "goto" },
@@ -328,13 +328,13 @@ local base = {
 				end,
 				desc = "which-key: buffer keymaps",
 			},
-			{
-				"<C-W><Space>",
-				function()
-					require("which-key").show({ keys = "<C-W>", loop = true })
-				end,
-				desc = "which-key: window hydra mode",
-			},
+			-- {
+			-- 	"<C-W><Space>",
+			-- 	function()
+			-- 		require("which-key").show({ keys = "<C-W>", loop = true })
+			-- 	end,
+			-- 	desc = "which-key: window hydra mode",
+			-- },
 		},
 	},
 	{
@@ -457,7 +457,7 @@ local base = {
 			local cmp_utils = require("utils.cmp")
 			return cmp_utils.is_cmp_enabled()
 		end,
-    version = '1.*',
+		version = "1.*",
 		event = "InsertEnter",
 		dependencies = {
 			"L3MON4D3/LuaSnip",
@@ -889,7 +889,60 @@ local base = {
 			require("project.commands") -- create the :Project, :Todo, :Log, … commands
 		end,
 	},
-	-- just trying out
+	{
+		-- For a local copy
+		dir = "/Users/user/repos/public/transclude.nvim",
+		enabled = false,
+
+		-- Load for markdown files
+		ft = "markdown",
+
+		-- Configuration goes in the config function
+		config = function()
+			require("transclude").setup({
+				notes_dir = "/Users/user/repos/quartz/content",
+				highlight_group = "Folded",
+			})
+		end,
+	},
+	{
+		"tpope/vim-abolish",
+		event = "VeryLazy",
+		config = function()
+			-- Abolish handles casing (lower, Title, UPPER) automatically
+			vim.cmd([[
+  " --- 1. HEALTH ECONOMICS (Forced Uppercase) ---
+  " We use iabbrev here so that nhs, Nhs, and NHS all become NHS.
+  iabbrev nhs NHS
+  iabbrev nhss NHS
+  iabbrev qaly QALY
+  iabbrev qalys QALYs
+  iabbrev qualy QALY
+  iabbrev qualys QALYs
+  iabbrev qlay QALY
+  iabbrev icer ICER
+  iabbrev icers ICERs
+  iabbrev hta HTA
+  iabbrev nice NICE
+  iabbrev rct RCT
+  iabbrev rcts RCTs
+  iabbrev hrqol HRQoL
+  iabbrev qol QoL
+
+  " --- 2. TYPOS & CONTRACTIONS (Case-Sensitive) ---
+  " Use Abolish here so 'wont' -> 'won't' and 'Wont' -> 'Won't'
+  Abolish teh the
+  Abolish {wa,we}rent{,nt} {wa,we}ren't
+  Abolish {wo,ca,is,do,does,did,has,have,had,ai}nt {wo,ca,is,do,does,did,has,have,had,ai}n't
+  Abolish {shoul,coul,woul}dnt {shoul,coul,woul}dn't
+  Abolish {i,they,you,we}ve {i,they,you,we}'ve
+  Abolish {theyr,your,that,ther,who,what,wher,how,he,she}s {theyr,your,that,ther,who,what,wher,how,he,she}'s
+  Abolish {i,you,he,she,they,it,who}ll {i,you,he,she,they,it,who}'ll
+  Abolish {you,she,he,they,we,i,it}d {you,she,he,they,we,i,it}'d
+  Abolish {shoul,coul,woul,might,must}ve {shoul,coul,woul,might,must}'ve
+]])
+		end,
+	},
 	{ "nvim-mini/mini.bracketed", version = "*" },
 }
 

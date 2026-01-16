@@ -2,10 +2,17 @@ local map = vim.keymap.set
 local opts = { noremap = true, silent = true }
 
 map("n", "<leader>ew", "<cmd>write<cr>", vim.tbl_extend("force", opts, { desc = "Save current buffer" }))
-map("n", "<leader>eq", "<cmd>wqa!<cr>", vim.tbl_extend("force", opts, { desc = "editor: write quit all" }))
+map("n", "<leader>eW", "<cmd>wall<cr>", vim.tbl_extend("force", opts, { desc = "Write all buffers" }))
+-- map("n", "<leader>eq", "<cmd>wqa!<cr>", vim.tbl_extend("force", opts, { desc = "editor: write quit all" }))
 
 -- stop ctrl n trigger completion from dictionary/wordlist
 -- vim.keymap.set("i", "<C-n>", "<Nop>", { noremap = true })
+-- stop ctrl k keymap
+vim.api.nvim_set_keymap("i", "<C-k>", "<nop>", { noremap = true, silent = true })
+
+vim.keymap.set("n", "<leader>pn", function()
+  vim.api.nvim_feedkeys(":Meet ", "n", false)
+end, { desc = "[n]ew note (±1)" })
 
 local wk = require("which-key")
 local pick = function()
@@ -36,7 +43,7 @@ wk.add({
 		function()
 			pick().buffers()
 		end,
-		desc = "[ ] buffers",
+		desc = "[ ] buffers", -- C-x to :bd
 	},
 	{
 		"<leader>ff",
@@ -51,6 +58,21 @@ wk.add({
 			pick().grep()
 		end,
 		desc = "[g]rep",
+	},
+	{
+		"<leader>fG",
+		function()
+			Snacks.picker.grep_buffers()
+		end,
+		desc = "[G]rep Open Buffers",
+	},
+	{
+		"<leader>fw",
+		function()
+			Snacks.picker.grep_word()
+		end,
+		desc = "Visual selection or [w]ord",
+		mode = { "n", "x" },
 	},
 	{
 		"<leader>fr",
@@ -106,6 +128,7 @@ wk.add({
 		end,
 		desc = "pick [M]eeting note",
 	},
+	{ "<leader>pn", ":Meet ", desc = "[n]ew note (±1)" },
 	{ "<leader>po", ":Data<cr>", desc = "open [o]ther (secondary dir)" },
 	{ "<leader>pp", ":Project<cr>", desc = "pick [p]roject" },
 	{ "<leader>ps", ":MeetingTodos<cr>", desc = "[s]end meeting todos" },
@@ -120,7 +143,8 @@ wk.add({
 	-- { '<leader>ot', ':e /Users/user/repos/quartz/content<cr>', desc = 'obsidian [t]odo' },
 	{ "<leader>oo", ":Obsidian open<cr>", desc = "[o]pen (in obsidian)" },
 	{ "<leader>on", ":Obsidian new<cr>", desc = "[n]ew note" },
-	{ "<leader>of", ":Obsidian follow_link vsplit<cr>", desc = "Obsidian follow link (vsplit)" },
+	{ "<leader>of", ":Obsidian follow_link<cr>", desc = "Obsidian follow link" },
+	{ "<leader>oF", ":Obsidian follow_link vsplit<cr>", desc = "Obsidian follow link (vsplit)" },
 	{ "<leader>od", ":Obsidian today <cr>", desc = "[d]aily notes" },
 	{ "<leader>oq", ":Obsidian quick_switch<cr>", desc = "[q]uick switch" },
 	{ "<leader>os", ":Obsidian search<cr>", desc = "[s]earch" },
@@ -171,98 +195,6 @@ wk.add({
 		end,
 		desc = "[e]xtract text into new note",
 		mode = "v",
-	},
-	-- {
-	-- 	mode = { "v" },
-	-- 	-- { "<leader>o", group = "Obsidian" },
-	-- 	{
-	-- 		"<leader>oe",
-	-- 		function()
-	-- 			local title = vim.fn.input({ prompt = "Enter title (optional): " })
-	-- 			vim.cmd("Obsidian ExtractNote " .. title)
-	-- 		end,
-	-- 		desc = "[e]xtract text into new note",
-	-- 	},
-	-- },
-	-- pandoc
-	{ "<leader>pa", group = "[P]andoc" },
-	-- Utilities
-	{
-		"<leader>paC",
-		function()
-			local file = vim.fn.expand("%:p")
-			local script = "/Users/user/repos/scripts/extract-citations.py"
-			local master_bib = "/Users/user/repos/quartz/content/bib.bib"
-			vim.cmd(string.format('TermExec cmd=\'python %s "%s" "%s"\'', script, file, master_bib))
-		end,
-		desc = "extract [C]itations to local bib",
-	},
-	{
-		"<leader>paE",
-		function()
-			local file = vim.fn.expand("%:p")
-			local script = "/Users/user/repos/scripts/extract-table.py"
-			local xml_file = vim.fn.expand("%:p:r") .. ".xml"
-			vim.cmd(string.format('TermExec cmd=\'python %s "%s" "%s"\'', script, file, xml_file))
-		end,
-		desc = "extract [E]lements/Table to local file (XML)",
-	},
-	{
-		"<leader>paR",
-		"<cmd>TermExec cmd='python3 /Users/user/repos/scripts/splitter.py %:p:r.md %:p:r.md'<CR>",
-		desc = "Split [R]ows/Sentences",
-	},
-	{
-		"<leader>paU",
-		"<cmd>TermExec cmd='python3 /Users/user/repos/scripts/unwrapper.py %:p:r.md %:p:r.md'<CR>",
-		desc = "[U]nwrap Sentences",
-	},
-	-- Conversion
-	{
-		"<leader>pah",
-		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.html --lua-filter=/Users/user/repos/scripts/remove-dates.lua'<CR>",
-		desc = "Convert to [h]TML",
-	},
-	{ "<leader>paw", group = "[w]ord" },
-	{
-		"<leader>paw0",
-		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.docx --lua-filter=/Users/user/repos/scripts/remove-dates.lua'<CR>",
-		desc = "Convert to [W]ord",
-	},
-	{
-		"<leader>paw1",
-		'<cmd>TermExec cmd=\'pandoc "%:p" -o "%:p:r.docx" --lua-filter=/Users/user/repos/scripts/include-files.lua --lua-filter=/Users/user/repos/scripts/remove-dates.lua\'<CR>',
-		desc = "Convert to Word with [i]ncluded Files/Table",
-	},
-	{
-		"<leader>paw2",
-		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.docx --resource-path=%:p:h --lua-filter=/Users/user/repos/scripts/remove-dates.lua'<CR>",
-		desc = "Convert to Word with E[X]ternal Images",
-	},
-	{
-		"<leader>paw3",
-		'<cmd>TermExec cmd=\'pandoc "%:p" -o "%:p:r.docx" --lua-filter=/Users/user/repos/scripts/include-files.lua --lua-filter=/Users/user/repos/scripts/remove-dates.lua\'<CR>',
-		desc = "include [t]able to word",
-	},
-	{
-		"<leader>paw4",
-		"<cmd>TermExec cmd='pandoc %:p -s -o %:p:r.docx --citeproc --bibliography=%:p:h/references.bib --reference-doc=/Users/user/Documents/reference.docx'<CR>",
-		desc = "[A]dvanced Word (Cites, Images, Ref-Doc)",
-	},
-	{
-		"<leader>pal",
-		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.tex --lua-filter=/Users/user/repos/scripts/remove-dates.lua'<CR>",
-		desc = "Convert to [l]aTeX",
-	},
-	{
-		"<leader>pam",
-		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.md --lua-filter=/Users/user/repos/scripts/remove-dates.lua'<CR>",
-		desc = "Convert to [m]arkdown",
-	},
-	{
-		"<leader>pap",
-		"<cmd>TermExec cmd='pandoc %:p -o %:p:r.pdf --lua-filter=/Users/user/repos/scripts/remove-dates.lua' open=0><CR>",
-		desc = "Convert to [p]DF",
 	},
 	-- { "<leader>pav", "<cmd>TermExec cmd='zathura %:p:r.pdf &' open=0<CR>", desc = "[v]iew" }, -- do something like vscode tasks
 	{ "<leader>m", group = "[m]arkdown" },
@@ -431,13 +363,98 @@ wk.add({
 
 -- Git integration
 -- map('n', '<leader>gg', '<cmd>Neogit<cr>', vim.tbl_extend('force', opts, { desc = 'Open Neogit' }))
-
+-- back to dashboard
 vim.api.nvim_set_keymap("n", "zz", ":Alpha<CR>", { noremap = true, silent = true })
 
 -- Add undo break-points
 map("i", ",", ",<c-g>u")
 map("i", ".", ".<c-g>u")
 map("i", ";", ";<c-g>u")
+map("i", "!", "!<c-g>u") -- exclamation marks
+map("i", "?", "?<c-g>u") -- question marks
+map("i", ":", ":<c-g>u") -- colons, common in lists or LaTeX
+map("i", "-", "-<c-g>u")
+map("i", "(", "{<c-g>u")
+
+-- latex
+map("i", "$", "$<c-g>u")
+map("i", "_", "_<c-g>u")
+map("i", "^", "^<c-g>u")
+map("i", "{", "{<c-g>u")
+-- map("i", "}", "}<c-g>u")
 
 vim.keymap.set("n", ">", ">>", { desc = "Indent current line" })
 vim.keymap.set("n", "<", "<<", { desc = "Indent current line" })
+
+local pandoc = require("utils.pandoc")
+
+wk.add({
+	-- Pandoc Group
+	{ "<leader>pa", group = "[P]andoc" },
+	-- === Utilities ===
+	{
+		"<leader>paC",
+		function()
+			pandoc.run_script("extract-citations.py", "citations")
+		end,
+		desc = "Extract [C]itations",
+	},
+	{
+		"<leader>paT",
+		function()
+			pandoc.run_script("extract-table.py", "table_xml")
+		end,
+		desc = "Extract [T]able",
+	},
+	{
+		"<leader>paS",
+		function()
+			pandoc.run_script("splitter.py", "splitter")
+		end,
+		desc = "[S]plit Sentences",
+	},
+	-- === The Universal Builder ===
+	{
+		"<leader>pab",
+		function()
+			pandoc.ui_build()
+		end, -- No arg = Ask user for format
+		desc = "[b]uilder (Interactive)",
+	},
+	-- === Quick Actions (Bypass the menu for speed) ===
+	{
+		"<leader>pah",
+		function()
+			pandoc.convert("html")
+		end,
+		desc = "Quick [h]TML",
+	},
+	{
+		"<leader>pam",
+		function()
+			pandoc.convert("md")
+		end,
+		desc = "Quick [m]arkdown",
+	},
+	{
+		"<leader>pal",
+		function()
+			pandoc.convert("tex")
+		end,
+		desc = "Quick [l]aTeX",
+	},
+	{
+		"<leader>paw",
+		function()
+			pandoc.convert("docx")
+		end,
+		desc = "Quick [w]ord",
+	},
+	{
+		"<leader>pap",
+		function()
+			pandoc.convert("pdf")
+		end,
+		desc = "Quick [p]DF",
+	},
+})

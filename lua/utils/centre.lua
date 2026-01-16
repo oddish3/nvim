@@ -5,21 +5,21 @@ _G.augroup = function(name)
 end
 
 local function maintain_center_padding()
-  local line = vim.api.nvim_win_get_cursor(0)[1]
-  local total_lines = vim.api.nvim_buf_line_count(0)
-  local win_height = vim.api.nvim_win_get_height(0)
-  local needed_padding = math.floor(win_height / 2) - 5
-  local current_padding = total_lines - line
-  
-  if current_padding < needed_padding then
-    local lines_to_add = needed_padding - current_padding
-    local padding = {}
-    for i = 1, lines_to_add do
-      table.insert(padding, "")
+    local line = vim.api.nvim_win_get_cursor(0)[1]
+    local total_lines = vim.api.nvim_buf_line_count(0)
+    local win_height = vim.api.nvim_win_get_height(0)
+    local needed_padding = math.floor(win_height / 2) - 5
+    local current_padding = total_lines - line
+    
+    if current_padding < needed_padding then
+      local lines_to_add = needed_padding - current_padding
+      local padding = {}
+      for i = 1, lines_to_add do
+        table.insert(padding, "")
+      end
+      vim.api.nvim_buf_set_lines(0, -1, -1, false, padding)
     end
-    vim.api.nvim_buf_set_lines(0, -1, -1, false, padding)
   end
-end
 
 local function remove_trailing_empty_lines()
   local total_lines = vim.api.nvim_buf_line_count(0)

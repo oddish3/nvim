@@ -147,7 +147,7 @@ function M.setup()
       set = function(state)
         frontmatter.set_enabled(state)
       end,
-    }):map '<leader>uf'
+    }):map '<leader>ur'
     Snacks.toggle({
       name = 'auto-capitalize',
       get = function()
